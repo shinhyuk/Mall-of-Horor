@@ -11,6 +11,7 @@
 - **저작권/상표 원칙**: 원작의 이름, 캐릭터명, 카드 구성·문구, 보드 그림, 규칙서 문장은 쓰지 않는다. 규칙 구조(메커니즘)만 참고하고 이름·그래픽·텍스트는 모두 새로 만든다. 저장소 이름(Mall-of-Horor)은 정식 공개 전 자체 이름으로 바꾸길 권장해 둔 상태.
 - 파일: `index.html` 하나(HTML+CSS+JS, 외부 의존성은 Google Fonts뿐). `README.md`는 실행법·규칙 요약.
 - 배포: GitHub Pages, Source = Deploy from a branch, main / (root). 주소 **https://shinhyuk.github.io/Mall-of-Horor/** (대문자 M·H 필수, 소문자 주소는 404). 2026-12-13 첫 배포 성공 확인(main 4dd6e73, 실서버 파일이 index.html과 동일, 390×640 렌더·콘솔 에러 없음). main에 푸시하면 자동 재배포.
+- **상시 승인(사용자, 2026-12-13 "응 항상 올려")**: 작업을 마치면 묻지 말고 항상 main에도 푸시해 GitHub Pages에 반영할 것(작업 브랜치 푸시 → main으로 fast-forward 푸시 → 배포 후 실서버 확인). 아티팩트도 함께 갱신.
 - 클라우드 세션 네트워크: 기본 환경은 github.io가 막혀 있어 개인 환경 "Mall-of-Horor"(허용 호스트 shinhyuk.github.io)를 만들어 둠. 배포 확인이 필요하면 이 환경으로 세션을 시작할 것.
 - 같은 게임이 claude.ai 아티팩트로도 올라가 있음(공개 상태): https://claude.ai/artifact/7hm7FctjV65TxdMW65Tc4T — 수정 시 저장소와 아티팩트 둘 다 갱신(아티팩트 재게시 시 shared_live "public", artifact_title "셔터 다운" 필요).
 
