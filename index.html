@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>셔터 다운</title>
-<meta name="claude:search" content="좀비가 점령한 쇼핑몰에서 AI 3명과 생존을 겨루는 1인용 보드게임풍 모바일 게임. 매 라운드 비밀리에 이동할 구역을 고르고, 좀비가 몰려오면 구역 안 생존자들이 투표로 희생자를 정한다. 나무 테이블 위 종이 보드에 매장 6곳, 색깔 미플 말, 좀비 스탠디, 주사위와 아이템 카드. 투표·배신·협상 파티 보드게임 스타일.">
+<meta name="claude:search" content="좀비가 점령한 쇼핑몰에서 AI 3명과 생존을 겨루는 1인용 보드게임풍 모바일 게임. 매 라운드 비밀리에 이동할 구역을 고르고, 좀비가 몰려오면 구역 안 생존자들이 투표로 희생자를 정한다. 주사위를 직접 굴려 진행 순서와 첫 경비대장을 정한다. 나무 테이블 위 종이 보드에 매장 6곳, 색깔 미플 말, 좀비 스탠디, 펠트 주사위 상자와 아이템 카드. 투표·배신·협상 파티 보드게임 스타일.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
@@ -17,7 +17,7 @@ body{background:radial-gradient(ellipse at 50% 20%,rgba(255,220,170,.16),transpa
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.35;cursor:default}
-.pn{background:var(--c);color:var(--f);border-radius:4px;padding:0 4px;font-weight:900}
+.pn{background:var(--c);color:var(--f);border-radius:4px;padding:0 4px;font-weight:900;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -162,6 +162,31 @@ button:disabled{opacity:.35;cursor:default}
 .rank{display:grid;gap:6px;margin-top:10px}
 .rank div{display:flex;justify-content:space-between;background:#fffaf0;border:2px solid var(--ink);border-left:8px solid var(--c);border-radius:8px;padding:8px 12px}
 .sample{font-size:12.5px;color:var(--dim);margin-top:12px}
+/* 주사위 상자 */
+.roll{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 154px);z-index:25;display:none;justify-content:center;padding:0 16px;pointer-events:none}
+.roll.on{display:flex}
+.rbox{width:100%;max-width:340px;background:radial-gradient(ellipse at 50% 35%,#45924f,#245a2e 78%);border:7px solid #6b4426;border-radius:16px;box-shadow:inset 0 0 0 2px #3b2414,inset 0 6px 18px rgba(0,0,0,.45),0 6px 0 #2a1a0d,0 16px 34px rgba(0,0,0,.55);padding:9px 12px 11px;color:var(--cream);animation:rin .18s ease-out}
+@keyframes rin{from{transform:translateY(-10px) scale(.96);opacity:0}}
+.rhd{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.rhd .rt{margin-left:auto;color:#d9ecd2;font-size:12.5px;text-align:end}
+.rdice{display:flex;justify-content:center;gap:8px;margin:12px 0 4px}
+.rd{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:52px}
+.rd small{font-size:11.5px;font-weight:900;color:#f3ead4;white-space:nowrap;min-height:17px}
+.bd{width:48px;height:48px;background:#fbf6ea;border-radius:10px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;box-shadow:0 4px 0 #b9ab8e,0 9px 10px rgba(0,0,0,.35)}
+.bd span{display:block}.bd .pp{width:72%;aspect-ratio:1;border-radius:50%;background:var(--ink);place-self:center}
+.bd.pc{background:var(--c);box-shadow:0 4px 0 rgba(0,0,0,.35),0 9px 10px rgba(0,0,0,.35)}.bd.pc .pp{background:var(--f)}
+.bd.q{display:flex;align-items:center;justify-content:center;font-family:"Black Han Sans",sans-serif;font-size:26px;color:#a99a7c}
+.bd.q.pc{color:var(--f);opacity:.85}
+.bd.idle{animation:wob 1.3s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-7deg) translateY(-3px)}}
+.bd.tumble{animation:tumble .34s linear infinite}
+.bd.tumble.rev{animation-direction:reverse}
+@keyframes tumble{0%{transform:translateY(0) rotate(0)}25%{transform:translateY(-16px) rotate(90deg)}50%{transform:translateY(0) rotate(180deg)}75%{transform:translateY(-8px) rotate(270deg)}100%{transform:translateY(0) rotate(360deg)}}
+.bd.land{animation:land .3s ease-out}
+@keyframes land{0%{transform:scale(1.2) rotate(-10deg)}60%{transform:scale(.93)}100%{transform:none}}
+.bd.hid{background:#3a2a1c;color:var(--gold);box-shadow:0 4px 0 #1e130a,0 9px 10px rgba(0,0,0,.35)}
+.rres{text-align:center;font-size:14px;font-weight:900;min-height:21px;line-height:1.5}
+.rres b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:20px;color:var(--gold)}
 
 /* 한 화면 맞춤 */
 html,body{height:100%;overflow:hidden}
@@ -189,6 +214,7 @@ html,body{height:100%;overflow:hidden}
 .free{align-self:center;font-size:10.5px;font-weight:900;color:var(--dim);border:1.5px dashed rgba(43,36,28,.35);border-radius:6px;padding:1px 5px;margin-left:2px}
 @media (max-height:640px){.blabel{display:none}.ordbar{display:none}.log{height:40px}}
 </style>
+<div class="roll" id="roll" aria-live="polite"></div>
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
 <div class="ov" id="ov"><div class="in" id="ovIn"></div></div>
 
@@ -233,7 +259,7 @@ const votesAt=(p,l)=>own(p,l).reduce((a,c)=>a+TYPES[c.type].vote,0);
 const isOpen=l=>!G.closed[l];
 const name=p=>P()[p].name;
 const nm=p=>`<b class="pn" style="--c:${P()[p].color};--f:${P()[p].fg}">${P()[p].name}</b>`;
-const order=s=>[0,1,2,3].map(i=>(s+i)%4).filter(p=>own(p).length);
+const order=s=>{if(s==null)return [];const k=G.seat.indexOf(s);return [0,1,2,3].map(i=>G.seat[(k+i)%4]).filter(p=>own(p).length)};
 const known=p=>(p===G.chief||G.cctv[p])?G.real:G.ann;
 const cntDice=(arr,l)=>arr.filter(x=>x===l).length;
 const hasItem=(p,k)=>P()[p].items.findIndex(i=>i===k||ITEMS[i].k===k);
@@ -249,7 +275,7 @@ const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const die6=v=>[...Array(9)].map((_,i)=>PIP[v].includes(i)?'<span class="pp"></span>':'<span></span>').join('');
 function render(){
  const ord=order(G.chief);
- $('#players').innerHTML=P().map((p,i)=>{const oi=ord.indexOf(i);return `<div class="pl${own(i).length?'':' out'}${G.cur===i?' cur':''}" style="--c:${p.color}">${oi>=0?`<span class="ord">${oi+1}번</span>`:''}${G.chief===i?'<span class="chief">대장</span>':''}<div class="pn1">${meep(p.color,16)}<strong>${p.name}</strong></div><div class="sc"><b>${pts(i)}</b>점</div><div class="mini">${own(i).map(c=>`<span title="${TYPES[c.type].n}">${TYPES[c.type].mk}</span>`).join('')}${p.items.length?`<span class="cb">카드${p.items.length}</span>`:''}</div></div>`}).join('');
+ $('#players').innerHTML=G.seat.map(i=>{const p=P()[i],oi=ord.indexOf(i);return `<div class="pl${own(i).length?'':' out'}${G.cur===i?' cur':''}" style="--c:${p.color}">${oi>=0?`<span class="ord">${oi+1}번</span>`:''}${G.chief===i?'<span class="chief">대장</span>':''}<div class="pn1">${meep(p.color,16)}<strong>${p.name}</strong></div><div class="sc"><b>${pts(i)}</b>점</div><div class="mini">${own(i).map(c=>`<span title="${TYPES[c.type].n}">${TYPES[c.type].mk}</span>`).join('')}${p.items.length?`<span class="cb">카드${p.items.length}</span>`:''}</div></div>`}).join('');
  $('#ordbar').innerHTML=ord.length?`진행 순서 (경비대장부터): ${ord.map(i=>`<b>${P()[i].name}</b>`).join(' → ')}${G.cur!=null&&G.cur>=0?` · 지금: <b>${P()[G.cur].name}</b>`:''}`:'';
  const db=$('#dicebar'),kn=G.showFc?known(0):[];
  db.classList.toggle('on',!!G.showFc);
@@ -276,6 +302,30 @@ function render(){
  $('#tray').innerHTML=`<span class="tl">내 아이템 카드</span>`+(me.length?me.map((k,i)=>`<button class="it k-${ITEMS[k].k}" data-i="${i}">${ITEMS[k].n}</button>`).join(''):'<span class="none">아직 없음 · 주차장 트럭을 뒤지면 얻어요</span>');
  document.querySelectorAll('#tray .it').forEach(b=>b.onclick=()=>{const k=me[+b.dataset.i];info(ITEMS[k].n,ITEMS[k].d+' (쓸 수 있는 때가 오면 자동으로 물어봐요)')});
 }
+const REDUCE=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* 주사위 굴리기: 상자에 주사위를 보여 주고, 내 차례면 버튼으로 직접 굴림 */
+async function roll(p,title,vals,{mode='loc',hidden=false,tap=false,desc='',short=false,keep=false}={}){
+ const pl=P()[p],el=$('#roll');
+ const label=v=>hidden||mode==='sum'?'':`${v}. ${LOCS[v].n}`;
+ el.innerHTML=`<div class="rbox" style="--c:${pl.color};--f:${pl.fg}"><div class="rhd"><span>${nm(p)}의 주사위</span><span class="rt">${title}</span></div><div class="rdice">${vals.map((_,i)=>`<span class="rd"><span class="bd q idle${mode==='sum'?' pc':''}" style="animation-delay:-${i*.2}s">?</span><small></small></span>`).join('')}</div><div class="rres">${tap?'굴릴 차례예요':'굴리는 중…'}</div></div>`;
+ el.classList.add('on');
+ if(tap)await ask(title,desc,[{label:`주사위 ${vals.length}개 굴리기`,v:1,cls:'main wide'}]);
+ else await pause(.25);
+ const ds=[...el.querySelectorAll('.bd')];
+ ds.forEach((d,i)=>{d.className=`bd tumble${i%2?' rev':''}${mode==='sum'?' pc':''}`;d.style.animationDelay=`-${i*.09}s`});
+ el.querySelector('.rres').textContent='데굴데굴…';
+ const frames=REDUCE?1:short?6:9;
+ for(let f=0;f<frames;f++){ds.forEach(d=>d.innerHTML=die6(d6()));await wait(60*speed)}
+ ds.forEach((d,i)=>{
+  d.className=`bd land${mode==='sum'?' pc':''}${hidden?' q hid':''}`;d.style.animationDelay='';
+  d.innerHTML=hidden?'?':die6(vals[i]);d.nextElementSibling.textContent=label(vals[i]);
+ });
+ el.querySelector('.rres').innerHTML=hidden?`${pl.name}만 결과를 봤습니다`:mode==='sum'?`합 <b>${vals.reduce((a,b)=>a+b,0)}</b>`:mode==='place'?'둘 중 한 곳에 놓을 수 있어요':'좀비가 나타날 구역';
+ await pause(short?.7:1);
+ if(!keep)el.classList.remove('on');
+ return vals;
+}
+const hideRoll=()=>$('#roll').classList.remove('on');
 function hitRoom(l){const r=$('#room'+l);if(r){r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit')}}
 
 function ask(title,desc,opts){
@@ -394,11 +444,14 @@ async function forecast(){
  G.real=[d6(),d6(),d6(),d6()];
  const txt=a=>a.map(l=>`${l}.${LOCS[l].n}`).join(', ');
  if(G.chief===0){
+  await roll(0,'좀비 예고 · 나만 봄',G.real,{tap:true,desc:'경비대장인 내가 주사위 4개를 굴려 이번 라운드에 좀비가 올 구역을 정해요. 결과는 나만 보고, 무엇을 발표할지는 다음에 고릅니다.'});
   G.showFc=true;G.ann=G.real.slice();render();
   await annPicker();
   const lie=G.ann.some((x,i)=>x!==G.real[i]);
   log(`나는 이렇게 알렸습니다: ${txt(G.ann)}${lie?' (거짓)':' (사실대로)'}`);
  } else {
+  log(`경비대장 ${nm(G.chief)}이(가) 가림판 뒤에서 좀비 주사위 4개를 굴립니다`,'dim');
+  await roll(G.chief,'좀비 예고 · 대장만 봄',G.real,{hidden:true});
   G.ann=G.real.slice();if(Math.random()<.35){const i=Math.floor(Math.random()*4);let n;do n=d6();while(n===G.ann[i]);G.ann[i]=n}
   log(`경비대장 ${nm(G.chief)}의 발표: ${txt(G.ann)}`,'z');
   for(const p of [1,2,3])if(p!==G.chief&&own(p).length&&hasItem(p,'cctv')>=0&&Math.random()<.6){useItem(p,'cctv');G.cctv[p]=1;log(`${nm(p)}이(가) CCTV로 몰래 확인했습니다`,'dim')}
@@ -518,12 +571,47 @@ async function attacks(){
  for(let l=1;l<=6;l++)if(l!==4&&isOpen(l)&&!charsAt(l).length&&G.zombies[l]>=8){G.closed[l]=true;log(`${LOCS[l].n}이(가) 좀비로 가득 차 폐쇄됐습니다`,'bad');render();await pause(.6)}
 }
 
-/* ---------- 0. 초기 배치 ---------- */
+/* ---------- 0. 순서 정하기 ---------- */
+async function decideOrder(){
+ phase('순서 정하기');render();
+ log('순서 정하기: 모두 주사위 2개를 굴립니다. 합이 높은 사람부터 진행 순서가 정해지고, 1등이 첫 경비대장이 됩니다','r');await pause(.6);
+ const shown={};
+ const rank=async(group,again)=>{
+  const sc={};
+  for(const p of group){
+   G.cur=p;render();
+   const v=[d6(),d6()];
+   await roll(p,again?'동점 · 다시 굴리기':'순서 정하기',v,{mode:'sum',tap:p===0,desc:again?'동점이라 다시 굴려요. 높게 나오면 앞 순서가 됩니다.':'모두 주사위 2개를 굴려요. 합이 가장 높으면 첫 경비대장이 되고, 높은 순서대로 진행 순서가 정해집니다.'});
+   sc[p]=v[0]+v[1];shown[p]=shown[p]?`${shown[p]}→${sc[p]}`:`${sc[p]}`;
+   log(`${nm(p)} 주사위 ${v[0]}+${v[1]} = ${sc[p]}${again?' (다시)':''}`);
+  }
+  const out=[];
+  for(const v of [...new Set(group.map(p=>sc[p]))].sort((a,b)=>b-a)){
+   const g=group.filter(p=>sc[p]===v);
+   if(g.length>1){log(`동점(${v})! ${g.map(p=>nm(p)).join('·')} 다시 굴립니다`,'r');await pause(.6);out.push(...await rank(g,true))}
+   else out.push(g[0]);
+  }
+  return out;
+ };
+ G.seat=await rank([0,1,2,3],false);G.chief=G.seat[0];G.cur=-1;render();
+ log(`진행 순서: ${G.seat.map(p=>nm(p)).join(' → ')} · 첫 경비대장은 ${nm(G.chief)}`,'z');
+ await info('진행 순서가 정해졌어요',`${G.seat.map((p,i)=>`${i+1}번 ${nm(p)} <small>(${shown[p]})</small>`).join(' → ')}<br>첫 경비대장은 ${nm(G.chief)}입니다. 매 라운드 경비대장부터 이 순서대로 돌아가요. 내 순서는 ${G.seat.indexOf(0)+1}번이에요.`);
+}
+async function firstZombies(){
+ phase('좀비 등장');
+ const v=[d6(),d6(),d6(),d6()];
+ await roll(G.chief,'첫 좀비 4마리',v,{tap:G.chief===0,desc:'경비대장인 내가 주사위 4개를 굴려요. 나온 구역마다 좀비가 1마리씩 나타납니다.'});
+ for(const l of v){G.zombies[l]++;render();hitRoom(l);await pause(.25)}
+ log(`좀비 4마리 등장: ${v.map(l=>`${l}.${LOCS[l].n}`).join(', ')}`,'z');await pause(.4);
+}
+
+/* ---------- 1. 초기 배치 ---------- */
 async function placement(){
  phase('초기 배치');log('초기 배치: 경비대장부터 돌아가며 주사위 2개를 굴려, 나온 두 구역 중 한 곳에 생존자를 놓습니다','r');render();await pause(.6);
  for(let r=0;r<3;r++)for(const p of order(G.chief)){
   const left=own(p).filter(c=>c.loc===0);if(!left.length)continue;G.cur=p;render();
   const a=d6(),b=d6();const fit=l=>l===4||charsAt(l).length<LOCS[l].cap;
+  await roll(p,`초기 배치 ${r+1}/3`,[a,b],{mode:'place',tap:p===0,short:p!==0,desc:`주사위 2개를 굴려서 나온 두 구역 중 한 곳에 생존자를 놓아요. 남은 생존자 ${left.length}명.`});
   let opts=[...new Set([a,b])].filter(fit);if(!opts.length)opts=[4];
   let loc,c;
   if(p===0){
@@ -541,7 +629,7 @@ async function placement(){
 
 /* ---------- 진행 ---------- */
 async function play(){
- await placement();
+ await decideOrder();await firstZombies();await placement();
  while(true){
   G.round++;log(`라운드 ${G.round}`,'r');phase('시작');render();await pause(.6);
   await truck();await elect();await forecast();await movement();await arrive();await attacks();
@@ -550,7 +638,7 @@ async function play(){
  end();
 }
 function end(){
- phase('종료');render();
+ phase('종료');hideRoll();render();
  const rk=[0,1,2,3].map(p=>({p,s:pts(p),i:P()[p].items.length})).sort((a,b)=>b.s-a.s||b.i-a.i);
  const win=rk[0].p===0;
  showOv(`<h2 class="disp">${!own(0).length?'전멸':win?'탈출 성공':'게임 종료'}</h2>
@@ -561,20 +649,23 @@ function end(){
 }
 function start(){
  G={round:0,players:[{name:'나',color:'#e4572e',fg:'#fff',items:[]},{name:'지훈',color:'#2f7fd8',fg:'#fff',items:[]},{name:'수아',color:'#8e5bd6',fg:'#fff',items:[]},{name:'도윤',color:'#e3b005',fg:'#2b241c',items:[]}],
-  chars:[],cur:-1,zombies:[0,0,0,0,0,0,0],closed:[],barr:{},chief:Math.floor(Math.random()*4),deck:[],discard:[],real:[],ann:[],cctv:{},dest:[],log:[],showFc:false,hl:0,phase:''};
+  chars:[],cur:-1,zombies:[0,0,0,0,0,0,0],closed:[],barr:{},chief:null,seat:[0,1,2,3],deck:[],discard:[],real:[],ann:[],cctv:{},dest:[],log:[],showFc:false,hl:0,phase:''};
  G.deck=shuffle(Object.entries(DECK).flatMap(([k,n])=>Array(n).fill(k)));
  let id=0;
  for(let p=0;p<4;p++)for(const t of ['star','guard','hunter']){
   G.chars.push({id:id++,owner:p,type:t,loc:0,alive:true});
  }
- for(let k=0;k<4;k++)G.zombies[d6()]++;
- $('#log').innerHTML='';
- log(`첫 경비대장은 ${nm(G.chief)}입니다. 좀비 4마리가 이미 몰 안에 있습니다.`);
+ $('#log').innerHTML='';hideRoll();
+ log('새 게임을 시작합니다');
  render();play();
 }
 function rules(){
  showOv(`<h2 class="disp">셔터 다운</h2><p>좀비가 점령한 쇼핑몰. 나와 AI 3명이 각자 생존자 3명을 데리고 버팁니다. 생존자가 4명 이하로 줄면 끝나고, 살아남은 생존자 점수가 가장 높은 사람이 이깁니다.</p>
  <h3>생존자</h3><ul><li><b>스타</b> 7점. 스타가 가장 많은 구역에 좀비가 1마리 더 몰립니다.</li><li><b>경호원</b> 5점. 방어력 2.</li><li><b>사냥꾼</b> 3점. 투표권 2표.</li></ul>
+ <h3>시작</h3><ul>
+ <li><b>순서 정하기</b>: 모두 주사위 2개를 굴립니다. 합이 높은 사람부터 진행 순서가 정해지고 1등이 첫 경비대장이 됩니다. 동점이면 그 사람들끼리 다시 굴려요. 매 라운드 경비대장부터 이 순서대로 돌아갑니다.</li>
+ <li><b>첫 좀비</b>: 경비대장이 주사위 4개를 굴려 나온 구역에 좀비를 1마리씩 놓습니다.</li>
+ <li><b>초기 배치</b>: 순서대로 주사위 2개를 굴려, 나온 두 구역 중 한 곳에 생존자 1명을 놓습니다. 3바퀴 돌면 끝. 두 곳 다 꽉 찼으면 주차장으로 갑니다.</li></ul>
  <h3>한 라운드</h3><ul>
  <li><b>트럭 수색</b>: 주차장에 있는 사람끼리 투표. 이긴 사람이 아이템 3개를 보고 1개는 갖고, 1개는 남에게 주고, 1개는 버립니다.</li>
  <li><b>경비대장 선출</b>: 경비실에 있는 사람끼리 투표. 아무도 없으면 기존 대장 유지.</li>
