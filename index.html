@@ -109,6 +109,7 @@ button:disabled{opacity:.3;cursor:default}
 .log .r{color:#7a0c13;font-weight:900}.log .bad{color:#b0141f;font-weight:700}.log .z{color:#2f5e22;font-weight:700}.log .dim{color:#6d6250}
 .log.full{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);height:55dvh;z-index:26;max-width:500px;margin:0 auto}
 @media (max-height:640px){.ordbar{display:none}.log{height:40px}}
+@media (max-height:700px){.room.has .note{display:none}.room.crowd .seats{gap:1px 3px}.room.crowd .pill{font-size:9.5px;padding:0 3px;height:14px;line-height:12px;letter-spacing:-.3px}}
 
 .sheet{position:fixed;inset:auto 0 0;z-index:20;display:none;justify-content:center;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);pointer-events:none}
 .sheet.on{display:flex}
@@ -143,6 +144,17 @@ button:disabled{opacity:.3;cursor:default}
 .lb.on.lie{background:var(--blood);border-color:var(--blood);color:#fff}
 .lb.real::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--rot)}
 .asum{font-size:13.5px;font-weight:900;margin:2px 0 10px}
+.afix{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:900;color:#cbbf9f;margin:0 0 8px}.afix .d6{width:20px;height:20px;padding:2.5px;border-radius:4px;box-shadow:0 0 0 2px var(--rot)}.afix em{font-style:normal;color:var(--chalk)}
+.lb small{display:block;font-size:9.5px;font-weight:700;line-height:1.1;margin-top:1px;letter-spacing:-.3px}
+.where{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#e8dec3;color:#211810;border:1.5px solid #0b0806;border-left:6px solid var(--blood);border-radius:6px;padding:4px 8px;margin:0 0 6px;font-size:13px;font-weight:900}
+.where .num{background:#211810;color:#e8dec3;border-radius:4px;padding:0 6px;font-family:"Black Han Sans",sans-serif}
+.where b{font-family:"Black Han Sans",sans-serif;font-size:16px;font-weight:400}
+.where .zd{color:#8c0f18}.where .who{display:flex;gap:4px;flex-wrap:wrap;font-size:12px}
+.where .who span{border:1.5px solid var(--pc);border-radius:10px;padding:0 6px;background:#fff8e6}
+.room.atk{outline:3px solid var(--blood);outline-offset:1px;z-index:2}
+.room.atk::before{content:"습격 중";position:absolute;right:28px;top:5px;z-index:3;background:var(--blood);color:#fff;font-weight:900;font-size:11.5px;padding:1px 7px;border-radius:4px;transform:rotate(4deg);box-shadow:0 2px 0 #000}
+.room.vot::before{content:"투표 중";position:absolute;right:28px;top:5px;z-index:3;background:#e8dec3;color:#211810;border:1.5px solid #0b0806;font-weight:900;font-size:11.5px;padding:0 7px;border-radius:4px;transform:rotate(4deg)}
+.fcst .d6.fix{box-shadow:0 0 0 2px var(--rot)}
 
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
 .ov.on{display:flex}
@@ -290,13 +302,13 @@ function render(){
  $('#ordbar').innerHTML=ord.length?`진행 순서 (반장부터): ${ord.map(i=>`<b>${P()[i].name}</b>`).join(' → ')}${G.cur!=null&&G.cur>=0?` · 지금: <b>${P()[G.cur].name}</b>`:''}`:'';
  $('#track').innerHTML='<b>라운드</b>'+[...Array(14)].map((_,i)=>`<span class="${i+1<G.round?'past':i+1===G.round?'now':''}">${i+1}</span>`).join('');
  const kn=G.showFc?known(0):[];
- const grp=(lab,arr,cmp,lc)=>`<span class="fl${lc?' lie':''}">${lab}</span><span class="fg">${arr.map((l,i)=>`<span class="d6${cmp&&cmp[i]!==l?' lie':''}" title="${LOCS[l].n}">${die6(l)}</span>`).join('')}</span>`;
+ const grp=(lab,arr,cmp,lc,fx)=>`<span class="fl${lc?' lie':''}">${lab}</span><span class="fg">${arr.map((l,i)=>`<span class="d6${cmp&&cmp[i]!==l?' lie':''}${fx&&i<FIXN?' fix':''}" title="${LOCS[l].n}">${die6(l)}</span>`).join('')}</span>`;
  const lied=G.ann.length&&G.ann.some((x,i)=>x!==G.real[i]);
  let fh='<span class="fl">좀비 동선</span><span class="none">반장이 방송하면 여기에 놓여요 (주사위 눈 = 방 번호)</span>';
  if(G.showFc&&G.chief!=null){
   if(G.chief===0)fh=grp('실제',G.real)+(G.ann.length?'<span class="sep"></span>'+grp(lied?'내 방송(거짓)':'내 방송',G.ann,G.real,lied):'');
   else if(G.cctv[0])fh=grp(`실제(${G.cctv[0]})`,G.real)+'<span class="sep"></span>'+grp(`${P()[G.chief].name} 방송`,G.ann,G.real,lied);
-  else fh=grp(`${P()[G.chief].name}의 방송`,G.ann)+'<span class="none">거짓일 수도</span>';
+  else fh=grp(`${P()[G.chief].name}의 방송`,G.ann,null,0,1)+'<span class="none">초록 테두리는 사실 · 3·4번은 거짓일 수도</span>';
  }
  $('#fcst').innerHTML=fh;
  let h='';
@@ -307,7 +319,7 @@ function render(){
   const free=Math.max(0,L.cap-cs.length);const empty=L.cap>20||cs.length>4?'':L.cap>4?(free?`<span class="free">빈자리 ${free}</span>`:''):'<span class="seat"></span>'.repeat(free);
   const fcs=(G.showFc&&(G.chief===0||G.cctv[0]))?`${fc?`<span class="fc">실제+${fc}</span>`:''}${cntDice(G.ann,l)!==fc&&G.ann.length?`<span class="fc ann lie">방송+${cntDice(G.ann,l)}</span>`:''}`:(fc?`<span class="fc">예고+${fc}</span>`:'');
   const nb=(fcs.match(/class="fc/g)||[]).length,zi=nb>1?1:nb?3:4;
-  h+=`<div class="room r${l}${danger?' danger':''}${G.closed[l]?' closed':''}${G.hl===l?' hl':''}${cs.length>4?' crowd':''}${cs.length>8?' crowd2':''}" id="room${l}" data-l="${l}">
+  h+=`<div class="room r${l}${danger?' danger':''}${G.closed[l]?' closed':''}${G.hl===l?' hl':''}${G.atk===l?' atk':G.vot===l?' vot':''}${cs.length?' has':''}${cs.length>4?' crowd':''}${cs.length>8?' crowd2':''}" id="room${l}" data-l="${l}">
    <div class="rh"><span class="num">${l}</span><b class="sign">${L.n}</b>${icon(L.ic)}</div>
    <div class="note">${capTxt(l)} · ${L.tag}</div>
    <div class="seats">${mps}${empty}</div>
@@ -318,6 +330,7 @@ function render(){
  $('#tray').innerHTML=`<span class="tl">내 카드</span>`+(me.length?me.map((k,i)=>`<button class="it k-${ITEMS[k].k}" data-i="${i}" style="--r:${[-3,2,-1,3,-2][i%5]}deg">${ITEMS[k].n}</button>`).join(''):'<span class="none">아직 없음 · 운동장 스쿨버스를 뒤지면 얻어요</span>');
  document.querySelectorAll('#tray .it').forEach(b=>b.onclick=()=>{const k=me[+b.dataset.i];popup(ITEMS[k].n,`<p>${ITEMS[k].d}</p><p class="sample">쓸 수 있는 때가 오면 자동으로 물어봐요.</p>`)});
 }
+function roomTag(l,zd){const ps=[...new Set(charsAt(l).map(c=>c.owner))];return `<span class="where"><span class="num">${l}</span><b>${LOCS[l].n}</b>${zd?`<span class="zd">좀비 ${G.zombies[l]} vs 방어 ${defense(l)}</span>`:''}<span class="who">${ps.map(p=>`<span style="--pc:${P()[p].color}">${p===0?'나':P()[p].name} ${own(p,l).length}명</span>`).join('')}</span></span>`}
 function hitRoom(l){const r=$('#room'+l);if(r){r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit')}}
 
 /* ---------- 선택 시트 + 제한 시간 ---------- */
@@ -387,28 +400,28 @@ const hideRoll=()=>$('#roll').classList.remove('on');
 
 /* ---------- 투표 ---------- */
 async function vote(l,purpose,cands){
- G.hl=l;render();
+ G.vl=l;G.hl=l;if(!G.atk)G.vot=l;render();
  const voters=order(G.chief).filter(p=>own(p,l).length);
  const tally={};cands.forEach(c=>tally[c]=0);
  for(const p of voters){
   G.cur=p;render();let w=votesAt(p,l),choice;
   if(purpose==='victim'&&hasItem(p,'mega')>=0){
-   const use=p===0?await ask('확성기를 쓸까요?','이번 투표에서 내 표가 2표 늘어요.',[{label:'쓰기',v:1,cls:'main'},{label:'아끼기',v:0}],{t:'item',def:0}):Math.random()<.5;
+   const use=p===0?await ask('확성기를 쓸까요?',roomTag(l,1)+'이번 투표에서 내 표가 2표 늘어요.',[{label:'쓰기',v:1,cls:'main'},{label:'아끼기',v:0}],{t:'item',def:0}):Math.random()<.5;
    if(use){useItem(p,'mega');w+=2;log(`${nm(p)} 확성기 사용 (+2표)`)}
   }
   if(p===0){
    const lab={truck:'스쿨버스를 뒤질 사람',chief:'반장',victim:'희생시킬 사람'}[purpose];
-   choice=await ask(`${LOCS[l].n} 투표`,`${lab}을 고르세요. 내 표: ${w}표`,cands.map(c=>({label:c===0?'나':name(c),sub:`${pts(c)}점 · 여기 ${own(c,l).length}명`,v:c,cls:purpose==='victim'&&c===0?'bad':''})),{t:'vote',def:()=>aiVote(0,cands,purpose)});
+   choice=await ask(`${LOCS[l].n} 투표`,`${roomTag(l,purpose==='victim')}${lab}을 고르세요. 내 표: ${w}표`,cands.map(c=>({label:c===0?'나':name(c),sub:`${pts(c)}점 · 여기 ${own(c,l).length}명`,v:c,cls:purpose==='victim'&&c===0?'bad':''})),{t:'vote',def:()=>aiVote(0,cands,purpose)});
   } else choice=aiVote(p,cands,purpose);
   tally[choice]+=w;
   log(`${nm(p)} → ${nm(choice)} (${w}표)`,'dim');render();await pause(.7);
  }
- G.hl=0;G.cur=-1;render();
+ G.hl=0;G.vot=0;G.cur=-1;render();
  const max=Math.max(...Object.values(tally));
  const top=cands.filter(c=>tally[c]===max);
  if(top.length>1){
   log(`동점! 반장 ${nm(G.chief)}이(가) 결정합니다`);await pause(.6);
-  if(G.chief===0)return await ask('동점: 반장 결정','누구로 할까요?',top.map(c=>({label:c===0?'나':name(c),v:c,cls:purpose==='victim'&&c===0?'bad':''})),{t:'vote',def:()=>aiTie(0,top,purpose)});
+  if(G.chief===0)return await ask(`동점: ${LOCS[G.vl].n} 투표`,roomTag(G.vl,purpose==='victim')+'반장인 내가 정해요. 누구로 할까요?',top.map(c=>({label:c===0?'나':name(c),v:c,cls:purpose==='victim'&&c===0?'bad':''})),{t:'vote',def:()=>aiTie(0,top,purpose)});
   return aiTie(G.chief,top,purpose);
  }
  return top[0];
@@ -473,17 +486,16 @@ async function elect(){
 }
 
 /* ---------- 4. 좀비 동선 ---------- */
+const FIXN=2; // 방송 때 앞의 주사위 2개는 반드시 사실대로
 function annPicker(){
  return new Promise(res=>{
   let fin=false;const done=()=>{if(fin)return;fin=true;closeSheet();res()};
   const drawP=()=>{
    const n=G.ann.filter((x,i)=>x!==G.real[i]).length;
    openSheet(`${head('반장: 무엇을 방송할까요?')}
-   <p>주사위마다 다른 사람들에게 알릴 방을 고르세요. 초록 점이 실제 결과예요. 바꾸면 거짓말이 됩니다.</p>
-   <div class="ap"><div class="leg">${[1,2,3,4,5,6].map(l=>`${l} ${LOCS[l].n}`).join(' · ')}</div>
-   ${G.real.map((r,i)=>`<div class="ar"><span class="al">주사위 ${i+1}<small>실제 ${r}. ${LOCS[r].n}</small></span><div class="ab">${[1,2,3,4,5,6].map(l=>`<button class="lb${G.ann[i]===l?' on':''}${G.ann[i]===l&&l!==r?' lie':''}${l===r?' real':''}" data-i="${i}" data-l="${l}" aria-label="주사위 ${i+1}을 ${LOCS[l].n}으로 방송">${l}</button>`).join('')}</div></div>`).join('')}
-   <div class="asum">${n?`거짓말 ${n}곳`:'지금은 사실대로 방송합니다'}</div>
-   <div class="opts"><button class="opt" id="aTrue">사실대로 되돌리기</button><button class="opt main" id="aGo">방송하기</button></div></div>`);
+   <div class="ap"><div class="afix">주사위 1·2는 사실대로: ${G.real.slice(0,FIXN).map(r=>`<span class="d6">${die6(r)}</span><em>${LOCS[r].n}</em>`).join('')}</div>
+   ${G.real.map((r,i)=>i<FIXN?'':`<div class="ar"><span class="al">주사위 ${i+1}<small>실제 ${LOCS[r].n}</small></span><div class="ab">${[1,2,3,4,5,6].map(l=>`<button class="lb${G.ann[i]===l?' on':''}${G.ann[i]===l&&l!==r?' lie':''}${l===r?' real':''}" data-i="${i}" data-l="${l}" aria-label="주사위 ${i+1}을 ${LOCS[l].n}으로 방송">${l}<small>${LOCS[l].n}</small></button>`).join('')}</div></div>`).join('')}
+   <div class="opts"><button class="opt" id="aTrue">사실대로 되돌리기</button><button class="opt main" id="aGo">방송하기${n?`<small>거짓말 ${n}곳</small>`:'<small>모두 사실</small>'}</button></div></div>`);
    $('#sheetIn').querySelectorAll('.lb').forEach(b=>b.onclick=()=>{G.ann[+b.dataset.i]=+b.dataset.l;render();drawP()});
    $('#aTrue').onclick=()=>{G.ann=G.real.slice();render();drawP()};
    $('#aGo').onclick=done;
@@ -497,7 +509,7 @@ async function forecast(){
  G.real=[d6(),d6(),d6(),d6()];
  const txt=a=>a.map(l=>`${l}.${LOCS[l].n}`).join(', ');
  if(G.chief===0){
-  await roll(0,'좀비 동선 · 나만 봄',G.real,{tap:true,desc:'반장인 내가 교장실 CCTV를 보며 주사위 4개를 굴려 이번 라운드 좀비가 올 방을 정해요. 결과는 나만 보고, 무엇을 방송할지는 다음에 고릅니다.'});
+  await roll(0,'좀비 동선 · 나만 봄',G.real,{tap:true,desc:'반장인 내가 교장실 CCTV를 보며 주사위 4개를 굴려 이번 라운드 좀비가 올 방을 정해요. 결과는 나만 보고, 주사위 1·2는 사실대로, 3·4는 원하면 거짓으로 방송할 수 있어요.'});
   G.showFc=true;G.ann=G.real.slice();render();
   await annPicker();
   const lie=G.ann.some((x,i)=>x!==G.real[i]);
@@ -505,7 +517,7 @@ async function forecast(){
  } else {
   log(`반장 ${nm(G.chief)}이(가) 교장실 CCTV를 보며 좀비 주사위 4개를 굴립니다`,'dim');
   await roll(G.chief,'좀비 동선 · 반장만 봄',G.real,{hidden:true});
-  G.ann=G.real.slice();if(Math.random()<.35){const i=Math.floor(Math.random()*4);let n;do n=d6();while(n===G.ann[i]);G.ann[i]=n}
+  G.ann=G.real.slice();if(Math.random()<.35){const is=Math.random()<.3?[2,3]:[FIXN+Math.floor(Math.random()*(4-FIXN))];for(const i of is){let n;do n=d6();while(n===G.ann[i]);G.ann[i]=n}}
   log(`반장 ${nm(G.chief)}의 방송: ${txt(G.ann)}`,'z');
  }
  for(const p of [0,1,2,3])if(p!==G.chief&&own(p,RADIO).length){G.cctv[p]='방송실';log(`${nm(p)}은(는) 방송실에서 실제 동선을 엿들었습니다${p===0?`: ${txt(G.real)}`:''}`,'dim')}
@@ -589,13 +601,14 @@ async function attacks(){
  for(let l=1;l<=6;l++){
   if(!charsAt(l).length||!G.zombies[l])continue;
   if(G.zombies[l]<=defense(l))continue;
+  phase(`${LOCS[l].n} 습격`);G.atk=l;render();
   log(`${l}. ${LOCS[l].n} 습격 위기! 좀비 ${G.zombies[l]} vs 방어 ${defense(l)}`,'r');hitRoom(l);flash();vib(40);await pause(.7);
   for(const p of order(G.chief)){
    if(!own(p,l).length)continue;
    while(G.zombies[l]>defense(l)){
     const opts=[...new Set(P()[p].items.filter(i=>ITEMS[i].k==='weapon'||(ITEMS[i].k==='barricade'&&l!==YARD)))].sort((a,b)=>(ITEMS[b].kill||0)-(ITEMS[a].kill||0));
     if(!opts.length)break;
-    const k=p===0?await ask('아이템으로 막을까요?',`좀비 ${G.zombies[l]} vs 방어 ${defense(l)}`,[...opts.map(o=>({label:ITEMS[o].n,sub:ITEMS[o].d,v:o})),{label:'쓰지 않기',v:null}],{t:'item',def:opts[0]}):opts[0];
+    const k=p===0?await ask('아이템으로 막을까요?',roomTag(l,1),[...opts.map(o=>({label:ITEMS[o].n,sub:ITEMS[o].d,v:o})),{label:'쓰지 않기',v:null}],{t:'item',def:opts[0]}):opts[0];
     if(!k)break;
     useItem(p,k);
     if(ITEMS[k].k==='barricade'){G.barr[l]=(G.barr[l]||0)+2;log(`${nm(p)} 책상 바리케이드! 방어 +2`,'z')}
@@ -603,12 +616,12 @@ async function attacks(){
     render();await pause(.6);
    }
   }
-  if(G.zombies[l]<=defense(l)){log(`${LOCS[l].n} 방어 성공!`,'z');render();await pause(.5);continue}
+  if(G.zombies[l]<=defense(l)){log(`${LOCS[l].n} 방어 성공!`,'z');G.atk=0;render();await pause(.5);continue}
   const present=[...new Set(charsAt(l).map(c=>c.owner))];
   const hidden=new Set();
   for(const p of order(G.chief)){
    if(!present.includes(p)||hasItem(p,'hide')<0||present.length<2)continue;
-   const u=p===0?await ask('사물함에 숨을까요?','이번 투표에서 나는 희생자 후보에서 빠져요.',[{label:'숨기',v:1,cls:'main'},{label:'아끼기',v:0}],{t:'item',def:1}):Math.random()<.65;
+   const u=p===0?await ask('사물함에 숨을까요?',roomTag(l,1)+'이번 투표에서 나는 희생자 후보에서 빠져요.',[{label:'숨기',v:1,cls:'main'},{label:'아끼기',v:0}],{t:'item',def:1}):Math.random()<.65;
    if(u){useItem(p,'hide');hidden.add(p);log(`${nm(p)}이(가) 사물함에 숨었습니다`,'z');await pause(.5)}
   }
   let cands=present.filter(p=>!hidden.has(p));if(!cands.length)cands=present;
@@ -618,19 +631,20 @@ async function attacks(){
   if(l===CLINIC){
    log(`양호실 응급 처치! ${nm(victim)}이(가) 주사위를 굴립니다 (5·6이면 성공)`,'r');
    const v=[d6()];
-   await roll(victim,'응급 처치 · 5·6 성공',v,{mode:'heal',tap:victim===0,desc:'주사위 1개를 굴려요. 5나 6이 나오면 치료에 성공해 아무도 잡히지 않습니다.'});
-   if(v[0]>=5){G.zombies[l]=0;log(`치료 성공(${v[0]})! 좀비들이 물러갔습니다`,'z');render();await pause();continue}
+   await roll(victim,'응급 처치 · 5·6 성공',v,{mode:'heal',tap:victim===0,desc:roomTag(l,1)+'주사위 1개를 굴려요. 5나 6이 나오면 치료에 성공해 아무도 잡히지 않습니다.'});
+   if(v[0]>=5){G.zombies[l]=0;G.atk=0;log(`치료 성공(${v[0]})! 좀비들이 물러갔습니다`,'z');render();await pause();continue}
    log(`치료 실패(${v[0]})…`,'bad');await pause(.4);
   }
   const mine=own(victim,l);let dead;
   const low=()=>mine.slice().sort((a,b)=>TYPES[a.type].v-TYPES[b.type].v)[0];
-  if(victim===0){const id=mine.length===1?mine[0].id:await ask('누구를 희생시킬까요?','내 학생 중 하나가 좀비에게 잡힙니다.',mine.map(c=>({label:TYPES[c.type].n,sub:`${TYPES[c.type].v}점`,v:c.id,cls:'bad'})),{t:'pick',def:()=>low().id});dead=G.chars[id]}
+  if(victim===0){const id=mine.length===1?mine[0].id:await ask('누구를 희생시킬까요?',roomTag(l,1)+'내 학생 중 하나가 좀비에게 잡힙니다.',mine.map(c=>({label:TYPES[c.type].n,sub:`${TYPES[c.type].v}점`,v:c.id,cls:'bad'})),{t:'pick',def:()=>low().id});dead=G.chars[id]}
   else dead=low();
-  dead.alive=false;G.zombies[l]=0;
+  dead.alive=false;G.zombies[l]=0;G.atk=0;
   log(`${nm(victim)}의 ${TYPES[dead.type].n}이(가) 좀비에게 끌려갔습니다…`,'bad');
   vib([60,40,120]);flash();
   render();hitRoom(l);await pause();
  }
+ G.atk=0;phase('습격');render();
  for(let l=1;l<=6;l++)if(l!==YARD&&isOpen(l)&&!charsAt(l).length&&G.zombies[l]>=8){G.closed[l]=true;log(`${LOCS[l].n}에 좀비가 가득 차 방화셔터가 내려왔습니다 (봉쇄)`,'bad');render();await pause(.6)}
 }
 
@@ -710,7 +724,7 @@ function end(){
 }
 function start(){
  G={round:0,players:[{name:'나',color:'#e4572e',fg:'#fff',items:[]},{name:'지훈',color:'#2f7fd8',fg:'#fff',items:[]},{name:'수아',color:'#8e5bd6',fg:'#fff',items:[]},{name:'도윤',color:'#e3b005',fg:'#141414',items:[]}],
-  chars:[],cur:-1,zombies:[0,0,0,0,0,0,0],closed:[],barr:{},chief:null,seat:[0,1,2,3],deck:[],discard:[],real:[],ann:[],cctv:{},dest:[],log:[],showFc:false,hl:0,phase:''};
+  chars:[],cur:-1,zombies:[0,0,0,0,0,0,0],closed:[],barr:{},chief:null,seat:[0,1,2,3],deck:[],discard:[],real:[],ann:[],cctv:{},dest:[],log:[],showFc:false,hl:0,atk:0,vot:0,vl:0,phase:''};
  G.deck=shuffle(Object.entries(DECK).flatMap(([k,n])=>Array(n).fill(k)));
  let id=0;
  for(let p=0;p<4;p++)for(const t of ['star','guard','hunter'])G.chars.push({id:id++,owner:p,type:t,loc:0,alive:true});
@@ -731,7 +745,7 @@ function rules(){
  <li><b>화염병 제작</b>: 과학실에 한 플레이어만 있으면 화염병 1개.</li>
  <li><b>버스 수색</b>: 운동장에 있는 사람끼리 투표. 이긴 사람이 아이템 3개를 보고 1개는 갖고, 1개는 남에게 주고, 1개는 버립니다.</li>
  <li><b>반장 선출</b>: 교장실에 있는 사람끼리 투표. 아무도 없으면 반장 유지.</li>
- <li><b>좀비 동선</b>: 반장이 주사위 4개를 몰래 굴리고 결과를 방송합니다. 거짓말도 할 수 있어요. 방송실에 있으면 실제 결과를 같이 들어요.</li>
+ <li><b>좀비 동선</b>: 반장이 주사위 4개를 몰래 굴리고 결과를 방송합니다. 주사위 1·2는 반드시 사실대로, 3·4는 거짓말도 할 수 있어요. 방송실에 있으면 실제 결과를 같이 들어요.</li>
  <li><b>이동</b>: 모두 몰래 목적지와 옮길 학생 1명을 고르고 동시에 공개합니다. 반장부터 차례로 옮겨서, 자리가 모자라면 뒤 순서는 운동장으로 밀려납니다. 내 학생이 모두 있는 방은 고를 수 없어요.</li>
  <li><b>좀비 도착</b>: 방송된 4마리(실제 결과대로) + 가장 북적이는 방 1마리(도서관 제외) + 아이돌이 가장 많은 방 1마리 (동점이면 없음).</li>
  <li><b>습격</b>: 좀비 수가 방어력(학생 방어 합)보다 많으면 습격. 그 방 사람끼리 투표해 희생될 플레이어를 정하고, 그 플레이어가 자기 학생 1명을 내줍니다. 양호실이면 먼저 응급 처치 주사위를 굴려요. 좀비는 먹잇감을 끌고 사라집니다.</li>
