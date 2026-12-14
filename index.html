@@ -42,6 +42,8 @@ button:disabled{opacity:.3;cursor:default}
 .mini .cb{color:#e8dec3;text-shadow:none;background:#211810;border-radius:3px;padding:0 3px;font-size:10.5px;margin-left:auto}
 .pl .chief{position:absolute;top:-11px;right:2px;height:21px;padding:0 6px;border-radius:3px;background:var(--blood);color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;border:1.5px solid #000;box-shadow:0 0 10px rgba(212,32,44,.6);transform:rotate(-8deg)}
 .pl.out{opacity:.35;filter:grayscale(1)}
+.pl.zom{background:linear-gradient(#b7c6a0,#8c9d77)}.sc.hp{color:#c4141f;font-size:12px;letter-spacing:-1px}.sc.hp s{text-decoration:none;color:#9a8f78}.sc.hp i{font-style:normal;font-size:10.5px;background:#3e5a2a;color:#d9f2c0;border-radius:3px;padding:0 4px;letter-spacing:0}.mini .role{color:#211810;text-shadow:none;font-weight:900;font-size:10.5px}
+.mp.hurt i{background:#7a0c13;border-color:#ff8a90}.mp.hurt svg{opacity:.7}.pill.hurt{outline:1.5px dashed #ff8a90;outline-offset:1px}.track span.bus{flex:1.4;background:#e3b005;color:#141414}.big.alt{background:#e8dec3;color:#211810;border:1.5px solid #0b0806;margin-top:8px}
 .ord{position:absolute;top:-11px;left:3px;min-width:22px;height:22px;border-radius:11px;background:#000;color:var(--chalk);font-size:11px;font-weight:900;display:grid;place-items:center;padding:0 5px;border:1.5px solid var(--line)}
 .pl.cur{outline:3px solid var(--hl);outline-offset:2px;box-shadow:0 0 18px rgba(243,236,210,.3);transform:translateY(-2px);transition:transform .15s}
 .pl.cur .ord{background:var(--hl);color:#000;border-color:#000}
@@ -175,7 +177,7 @@ button:disabled{opacity:.3;cursor:default}
 .rank{display:grid;gap:6px;margin-top:10px}
 .rank div{display:flex;justify-content:space-between;background:#f6efdc;border:1.5px solid #0b0806;border-left:8px solid var(--c);border-radius:8px;padding:8px 12px}
 .sample{font-size:12.5px;color:#6d6250;margin-top:12px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg.two{grid-template-columns:1fr 1fr;margin:10px 0 4px}.seg.two .sg{font-size:14px}
 .sg{min-height:44px;border:1.5px solid #0b0806;border-radius:8px;background:#f6efdc;color:#211810;font-weight:900}
 .sg.on{background:#211810;color:#f6efdc}
 
@@ -242,13 +244,14 @@ const LOCS=[null,
  {n:'교장실',cap:3,tag:'반장 선출',ic:'cam',d:'여기 있는 사람끼리 투표로 반장을 뽑아요. 반장은 교장실 CCTV로 좀비 동선을 먼저 보고 방송합니다(거짓말 가능). 투표가 동점이면 반장이 정하고, 이동도 반장부터 해요. 아무도 없으면 반장이 그대로예요.'},
  {n:'양호실',cap:3,tag:'응급 처치',ic:'cross',d:'여기서 희생자가 정해지면, 그 사람이 주사위 1개를 굴려요. 5나 6이 나오면 치료에 성공해 아무도 잡히지 않고 좀비가 물러갑니다.'},
  {n:'과학실',cap:4,tag:'화염병 제작',ic:'flask',d:'라운드가 시작될 때 과학실에 한 플레이어의 학생만 있으면 화염병 1개를 만들어요(한 번에 1개까지). 화염병은 습격 때 좀비 2마리를 태웁니다. 여러 사람이 섞여 있으면 서로 눈치 보느라 못 만들어요.'},
- {n:'운동장',cap:99,tag:'버스 수색 · 벽 없음',ic:'bus',d:'정원 무제한. 버려진 스쿨버스를 뒤져 아이템을 얻을 수 있어요(여기 있는 사람끼리 투표로 한 명). 벽이 없어서 좀비가 1마리만 와도 습격당합니다. 꽉 찬 방으로 가려던 학생도 여기로 밀려나요.'},
- {n:'방송실',cap:2,tag:'동선 엿듣기',ic:'mic',d:'정원 2. 반장이 좀비 동선을 방송할 때 방송실에 있으면, 반장이 본 실제 결과를 같이 들어요. 반장의 거짓말을 알아챌 수 있습니다.'},
- {n:'도서관',cap:6,tag:'조용함',ic:'book',d:'정원 6. 조용해서 사람이 아무리 많아도 "가장 북적이는 방 좀비 +1" 계산에서 빠져요. 다른 특별한 힘은 없어요.'}];
+ {n:'운동장',cap:99,tag:'버스 수색 · 벽 없음',ic:'bus',d:'버려진 스쿨버스를 뒤져 아이템을 얻을 수 있어요(여기 있는 사람끼리 투표로 한 명). 벽이 없어서 좀비가 1마리만 와도 습격당합니다. 꽉 찬 방으로 가려던 학생도 여기로 밀려나요.'},
+ {n:'방송실',cap:2,tag:'동선 엿듣기',ic:'mic',d:'반장이 좀비 동선을 방송할 때 방송실에 있으면, 반장이 본 실제 결과를 같이 들어요. 반장의 거짓말을 알아챌 수 있습니다.'},
+ {n:'도서관',cap:6,tag:'조용함',ic:'book',d:'조용해서 사람이 아무리 많아도 "가장 북적이는 방 좀비 +1" 계산에서 빠져요. 다른 특별한 힘은 없어요.'}];
 const TYPES={
  star:{n:'아이돌',mk:'★',v:7,def:1,vote:1,d:'7점. 눈에 띄어서 아이돌이 가장 많은 방에 좀비가 1마리 더 와요'},
  guard:{n:'운동부',mk:'◆',v:5,def:2,vote:1,d:'5점. 힘이 세서 방어력 2'},
  hunter:{n:'선도부',mk:'▲',v:3,def:1,vote:2,d:'3점. 목소리가 커서 투표권 2표'}};
+TYPES.star.e='눈에 띄어서 좀비가 1마리 더 오지만, 문을 두드리면 잘 열어줘요.';TYPES.guard.e='방어력 2, 복도에서 잘 안 쫓겨요(주사위 1만).';TYPES.hunter.e='목소리가 커서 투표권 2표.';
 const ITEMS={
  bat:{n:'야구 배트',d:'습격 직전, 그 방 좀비 1마리 처치',k:'weapon',kill:1,p:5},
  ext:{n:'소화기',d:'습격 직전, 그 방 좀비 2마리 처치',k:'weapon',kill:2,p:6},
@@ -259,6 +262,14 @@ const ITEMS={
  radio:{n:'무전기',d:'좀비 동선 방송 때 실제 결과를 엿들음',k:'cctv',p:1},
  sprint:{n:'전력질주',d:'목적지 공개 후 내 목적지를 바꿈',k:'sprint',p:3}};
 const DECK={bat:3,ext:2,desk:3,locker:3,mega:3,radio:2,sprint:2};
+ITEMS.bandage={n:'붕대',d:'라운드 시작 때 부상 회복 (탈출 모드)',k:'heal',p:4};
+const DECK_ESC={...DECK,bandage:4};
+const ESC_R=8,hr=r=>(21+r)%24,TUNE={corDef:1,zp:.5,dice:4};
+const CAPS={classic:{1:3,2:3,3:4,5:2,6:6},esc:{1:2,2:2,3:2,5:1,6:2}};
+const YARD_DEF=LOCS[4],CORR={n:'복도',cap:99,tag:'파밍 · 추격',ic:'run',d:'매 라운드 여기 있으면 아이템을 1개씩 주워요. 대신 주사위 1·2(운동부는 1)가 나오면 좀비에게 쫓깁니다. 쫓기면 사람이 있는 방 문을 두드려 "열어줘!"라고 해야 해요. 열어주면 들어가고 연 사람에게 선물을 줘요. 아무도 안 열면 물립니다. 벽이 없어 좀비가 오면 바로 습격당해요.'};
+const CLINIC_D=[LOCS[2].d,'라운드가 시작될 때 양호실에 있는 부상자는 치료돼요. 여기서 희생자가 정해지면 주사위 1개를 굴려 5·6이면 아무도 물리지 않습니다.'];
+const isEsc=()=>!!(G&&G.mode==='esc');
+function applyMode(m){const c=CAPS[m];for(const l in c)LOCS[l].cap=c[l];LOCS[4]=m==='esc'?CORR:YARD_DEF;LOCS[2].d=CLINIC_D[m==='esc'?1:0]}
 /* 제한 시간(초): 결정 종류별. 멀티플레이에서도 같은 표를 서버 기준으로 쓴다 */
 const SEC=1000;
 const TIME={info:12,roll:10,pick:20,move:30,vote:20,item:15,announce:40,truck:25};
@@ -269,6 +280,7 @@ const IC={
  flask:'<path d="M6 2h4M7 2.2v4L3.2 12.6A1.6 1.6 0 0 0 4.6 15h6.8a1.6 1.6 0 0 0 1.4-2.4L9 6.2v-4"/><path d="M4.4 11.2h7.2"/>',
  bus:'<rect x="1.5" y="3" width="13" height="9" rx="2"/><path d="M1.5 7.5h13M5.5 3v4.5M10.5 3v4.5"/><circle cx="4.5" cy="13" r="1.3"/><circle cx="11.5" cy="13" r="1.3"/>',
  mic:'<rect x="6" y="1.5" width="4" height="8" rx="2"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5M5.5 14.5h5"/>',
+ run:'<circle cx="10" cy="2.8" r="1.6"/><path d="M8.8 5.6 6.6 9.4l3 1.4-1.2 3.8M8.8 5.6l2.6 2.6 2.4-.4M6.6 9.4H3.2M8.8 5.6 6 6.4 4.6 8.4"/>',
  book:'<path d="M1.5 3.5Q5 2 8 4q3-2 6.5-.5v10Q11 12 8 14q-3-2-6.5-.5zM8 4v10"/>'};
 const icon=k=>`<svg class="ric" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IC[k]}</svg>`;
 
@@ -279,7 +291,7 @@ const P=()=>G.players;
 const alive=()=>G.chars.filter(c=>c.alive);
 const charsAt=l=>alive().filter(c=>c.loc===l);
 const own=(p,l)=>alive().filter(c=>c.owner===p&&(l==null||c.loc===l));
-const defense=l=>l===YARD?0:charsAt(l).reduce((a,c)=>a+TYPES[c.type].def,0)+(G.barr[l]||0);
+const defense=l=>l===YARD&&!(isEsc()&&TUNE.corDef)?0:charsAt(l).reduce((a,c)=>a+Math.max(0,TYPES[c.type].def-(c.hp===1?1:0)),0)+(G.barr[l]||0);
 const pts=p=>own(p).reduce((a,c)=>a+TYPES[c.type].v,0);
 const votesAt=(p,l)=>own(p,l).reduce((a,c)=>a+TYPES[c.type].vote,0);
 const isOpen=l=>!G.closed[l];
@@ -294,7 +306,7 @@ const capTxt=l=>LOCS[l].cap>20?'무제한':`정원 ${LOCS[l].cap}`;
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 function log(t,c=''){G.log.push(`<p class="${c}">${t}</p>`);const el=$('#log');el.innerHTML=G.log.slice(-60).join('');el.scrollTop=el.scrollHeight}
-function phase(t){G.phase=t;$('#phase').innerHTML=`<b>${t}</b>라운드 ${G.round}`}
+function phase(t){G.phase=t;$('#phase').innerHTML=`<b>${t}</b>${isEsc()?(G.round?`밤 ${hr(G.round)}시`:'해 질 녘'):`라운드 ${G.round}`}`}
 function flash(){const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 
 const SHD='<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 .8 11 2.6v4.2c0 3-2.2 5.3-5 6.4C3.2 12.1 1 9.8 1 6.8V2.6Z" fill="currentColor" opacity=".9"/></svg>';
@@ -327,6 +339,7 @@ const PATS=`<pattern id="pt1" width="12" height="12" patternUnits="userSpaceOnUs
 <pattern id="pt4" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#2b2318"/><circle cx="2" cy="3" r=".7" fill="rgba(235,231,218,.07)"/><circle cx="7" cy="7" r=".6" fill="rgba(0,0,0,.25)"/></pattern>
 <pattern id="pt5" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#17202f"/><circle cx="4" cy="4" r="1.4" fill="rgba(255,255,255,.07)"/></pattern>
 <pattern id="pt6" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#1f2717"/><rect width="3" height="10" fill="rgba(0,0,0,.2)"/></pattern>
+<pattern id="ptcor" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#2a2b27"/><path d="M0 .5H14M.5 0V14" stroke="rgba(235,231,218,.06)"/></pattern>
 <pattern id="pthall" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#2b2a24"/><rect x="8" width="8" height="16" fill="#25241f"/></pattern>
 <pattern id="pcl" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#232624"/><rect width="9" height="7" fill="#3a3e3b"/></pattern>`;
 const ptx=a=>a.map(p=>p.join(',')).join(' ');
@@ -351,12 +364,13 @@ function deco(g){
  // 도서관: 서가 + 서고
  if(lh>=30){const w=Math.round((R-X2-f)*.55);for(let i=0;i<4;i++){const y=yk+6+i*8;if(y+4<B-4)s+=`<rect class="dk f" x="${X2+f+6}" y="${y}" width="${w}" height="4"/>`}
   s+=`<polygon class="fl" points="${ptx([[R-34,B-30],[R,B-30],[R,B],[R-34,B]])}" fill="url(#pt6)" style="stroke-width:3"/><text x="${R-17}" y="${B-12}" text-anchor="middle" style="letter-spacing:0">서고</text>`+door(R-34,B-24,12,'l')}
- // 운동장: 트랙, 스쿨버스, 정문
- const ty=(Y1+bd+B)/2+8,rx=(X2-X1)*.4,ry=Math.max(12,(B-Y1-bd)*.33);
+ // 운동장: 트랙, 스쿨버스, 정문 (탈출 모드는 복도: 사물함 줄)
+ if(isEsc()){for(let y=Y1+bd+30;y<B-14;y+=11){s+=`<rect class="dk f" x="${X1+3}" y="${y}" width="6" height="9"/><rect class="dk f" x="${X2-9}" y="${y}" width="6" height="9"/>`}s+=`<path d="M${X1-f+2} ${B}H${X2+f-2}" stroke="#b8ac8d" stroke-width="5"/><path d="M${cx-18} ${B}H${cx+18}" stroke="#3a342a" stroke-width="6"/>`}
+ else{const ty=(Y1+bd+B)/2+8,rx=(X2-X1)*.4,ry=Math.max(12,(B-Y1-bd)*.33);
  s+=`<ellipse cx="${cx}" cy="${ty}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(235,231,218,.13)" stroke-width="6"/><ellipse cx="${cx}" cy="${ty}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width=".8" style="stroke-dasharray:4 4"/><path class="dk" d="M${cx-rx*.55} ${ty}H${cx+rx*.55}" style="stroke:rgba(235,231,218,.12)"/>`;
  const by=B-30;s+=`<g opacity=".6"><rect x="${X1-f+5}" y="${by}" width="32" height="13" rx="2.5" fill="rgba(227,176,5,.35)" stroke="rgba(235,231,218,.35)"/>${[0,1,2,3].map(i=>`<rect x="${X1-f+8+i*7}" y="${by+2.5}" width="5" height="4" fill="rgba(0,0,0,.45)"/>`).join('')}</g>`;
- s+=`<path d="M${X1-f+2} ${B}H${X2+f-2}" stroke="rgba(235,231,218,.5)" stroke-width="2" style="stroke-dasharray:4 3"/><rect x="${cx-22}" y="${B-5}" width="6" height="6" fill="#b8ac8d"/><rect x="${cx+16}" y="${B-5}" width="6" height="6" fill="#b8ac8d"/>`;
- if(g.hh)s+=`<text x="${(bx2+R)/2}" y="${Y1+g.hh/2+3}" text-anchor="middle" style="letter-spacing:10px">복도</text>`;
+ s+=`<path d="M${X1-f+2} ${B}H${X2+f-2}" stroke="rgba(235,231,218,.5)" stroke-width="2" style="stroke-dasharray:4 3"/><rect x="${cx-22}" y="${B-5}" width="6" height="6" fill="#b8ac8d"/><rect x="${cx+16}" y="${B-5}" width="6" height="6" fill="#b8ac8d"/>`;}
+ if(g.hh&&!isEsc())s+=`<text x="${(bx2+R)/2}" y="${Y1+g.hh/2+3}" text-anchor="middle" style="letter-spacing:10px">복도</text>`;
  // 문
  s+=door(X1-22,Y1,14,'b')+door(X2+8,Y1,14,'b')+`<path d="M${cx-10} ${Y1+bd}H${cx+10}" stroke="#3a342a" stroke-width="6"/><path class="dk" d="M${cx-10} ${Y1+bd}V${Y1+bd-10}A10 10 0 0 1 ${cx} ${Y1+bd}M${cx+10} ${Y1+bd}V${Y1+bd-10}A10 10 0 0 0 ${cx} ${Y1+bd}" style="stroke:rgba(235,231,218,.45)"/>`;
  const dy=Math.max(Yb+24,Math.min(yk-22,Yb+70));s+=door(X1,dy,14,'r')+door(X2,dy,14,'l');
@@ -365,7 +379,7 @@ function deco(g){
 const W2=g=>(g.m+g.R)/2;
 function planSVG(W,H,g,st){
  let s=`<svg class="plan" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${PATS}</defs>`;
- for(const k of [4,'hall',3,6,5,2,1]){const P=g.poly[k];if(!P)continue;s+=`<polygon class="fl" points="${ptx(P)}" fill="url(#pt${k})" data-l="${k}"${k===4?' style="stroke:none"':''}/>`}
+ for(const k of [4,'hall',3,6,5,2,1]){const P=g.poly[k];if(!P)continue;s+=`<polygon class="fl" points="${ptx(P)}" fill="url(#pt${k===4&&isEsc()?'cor':k})" data-l="${k}"${k===4?' style="stroke:none"':''}/>`}
  s+=deco(g);
  for(const l of [1,2,3,4,5,6]){const P=ptx(g.poly[l]),x=st[l];
   if(x.closed)s+=`<polygon class="fcl" points="${P}"/>`;
@@ -376,9 +390,9 @@ function planSVG(W,H,g,st){
 
 function render(){
  const ord=order(G.chief);
- $('#players').innerHTML=G.seat.map(i=>{const p=P()[i],oi=ord.indexOf(i);return `<div class="pl${own(i).length?'':' out'}${G.cur===i?' cur':''}" style="--c:${p.color}">${oi>=0?`<span class="ord">${oi+1}번</span>`:''}${G.chief===i?'<span class="chief">반장</span>':''}<div class="pn1">${meep(p.color,16)}<strong>${p.name}</strong><span class="sc"><b>${pts(i)}</b>점</span></div><div class="mini">${own(i).map(c=>`<span title="${TYPES[c.type].n}">${TYPES[c.type].mk}</span>`).join('')}${p.items.length?`<span class="cb">카드${p.items.length}</span>`:''}</div></div>`}).join('');
+ $('#players').innerHTML=G.seat.map(i=>{const p=P()[i],oi=ord.indexOf(i),c1=isEsc()&&G.chars[i];return `<div class="pl${p.z?' zom':own(i).length?'':' out'}${G.cur===i?' cur':''}" style="--c:${p.color}">${oi>=0?`<span class="ord">${oi+1}번</span>`:''}${G.chief===i?'<span class="chief">반장</span>':''}<div class="pn1">${meep(p.color,16)}<strong>${p.name}</strong>${isEsc()?`<span class="sc hp">${p.z?'<i>좀비</i>':c1.hp>1?'♥♥':'♥<s>♥</s>'}</span>`:`<span class="sc"><b>${pts(i)}</b>점</span>`}</div><div class="mini">${isEsc()?`<span class="role">${TYPES[c1.type].mk} ${TYPES[c1.type].n}</span>`:own(i).map(c=>`<span title="${TYPES[c.type].n}">${TYPES[c.type].mk}</span>`).join('')}${p.items.length?`<span class="cb">카드${p.items.length}</span>`:''}</div></div>`}).join('');
  $('#ordbar').innerHTML=ord.length?`진행 순서 (반장부터): ${ord.map(i=>`<b>${P()[i].name}</b>`).join(' → ')}${G.cur!=null&&G.cur>=0?` · 지금: <b>${P()[G.cur].name}</b>`:''}`:'';
- $('#track').innerHTML='<b>라운드</b>'+[...Array(14)].map((_,i)=>`<span class="${i+1<G.round?'past':i+1===G.round?'now':''}">${i+1}</span>`).join('');
+ $('#track').innerHTML=(isEsc()?'<b>밤</b>':'<b>라운드</b>')+[...Array(isEsc()?ESC_R:14)].map((_,i)=>`<span class="${i+1<G.round?'past':i+1===G.round?'now':''}">${isEsc()?hr(i+1):i+1}</span>`).join('')+(isEsc()?'<span class="bus">6</span>':'');
  const kn=G.showFc?known(0):[];
  const grp=(lab,arr,cmp,lc,fx)=>`<span class="fl${lc?' lie':''}">${lab}</span><span class="fg">${arr.map((l,i)=>`<span class="d6${cmp&&cmp[i]!==l?' lie':''}${fx&&i<FIXN?' fix':''}" title="${LOCS[l].n}">${die6(l)}</span>`).join('')}</span>`;
  const lied=G.ann.length&&G.ann.some((x,i)=>x!==G.real[i]);
@@ -400,7 +414,7 @@ function render(){
   const needM=rows(30,40,n),needS=rows(27,33,n),needP=rows(36,16,cs.length);
   const mode=needM<=ah?'':needS<=ah?'sm':'pm',noteOK=ah-(mode===''?needM:mode==='sm'?needS:needP)>=14;
   st[l]={danger,closed:G.closed[l],hl:G.hl===l,atk:G.atk===l};
-  const mps=cs.map(c=>{const o=P()[c.owner],t=TYPES[c.type],tt=`${o.name}의 ${t.n}`;return mode==='pm'?`<span class="pill${c.owner===0?' me':''}" style="--pc:${o.color};--pf:${o.fg}" title="${tt}">${t.n}</span>`:`<span class="mp${c.owner===0?' me':''}" style="--pc:${o.color}" title="${tt}">${meep(o.color)}<em>${t.mk}</em><i>${t.n}</i></span>`}).join('');
+  const mps=cs.map(c=>{const o=P()[c.owner],t=TYPES[c.type],tt=`${o.name}의 ${t.n}`;return mode==='pm'?`<span class="pill${c.owner===0?' me':''}${c.hp===1?' hurt':''}" style="--pc:${o.color};--pf:${o.fg}" title="${tt}">${t.n}</span>`:`<span class="mp${c.owner===0?' me':''}${c.hp===1?' hurt':''}" style="--pc:${o.color}" title="${tt}${c.hp===1?' (부상)':''}">${meep(o.color)}<em>${t.mk}</em><i>${t.n}</i></span>`}).join('');
   const empty=L.cap>20||mode==='pm'?'':L.cap>4?(free?`<span class="free">빈자리 ${free}</span>`:''):'<span class="seat"></span>'.repeat(free);
   const wide=l===YARD,an=cntDice(G.ann,l),two=(G.showFc&&(G.chief===0||G.cctv[0]))&&fc&&an!==fc&&G.ann.length;
   const fcs=(G.showFc&&(G.chief===0||G.cctv[0]))?`${fc?`<span class="fc">${wide?'실제':''}+${fc}</span>`:''}${an!==fc&&G.ann.length?`<span class="fc ann lie">${two&&!wide?'방':'방송'}+${an}</span>`:''}`:(fc?`<span class="fc">${wide?'예고':''}+${fc}</span>`:'');
@@ -463,10 +477,10 @@ function useItem(p,k){const i=hasItem(p,k);const id=P()[p].items.splice(i,1)[0];
 
 /* ---------- 주사위 상자 ---------- */
 const REDUCE=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-async function roll(p,title,vals,{mode='loc',hidden=false,tap=false,desc='',short=false}={}){
+async function roll(p,title,vals,{mode='loc',hidden=false,tap=false,desc='',short=false,th=2}={}){
  const pl=P()[p],el=$('#roll');
  const dc=mode==='sum'?' pc':mode==='place'?'':' zd';
- const label=v=>hidden||mode==='sum'?'':mode==='heal'?(v>=5?'성공':'실패'):`${v}. ${LOCS[v].n}`;
+ const label=v=>hidden||mode==='sum'?'':mode==='heal'?(v>=5?'성공':'실패'):mode==='chase'?(v<=th?'쫓김!':'따돌림'):`${v}. ${LOCS[v].n}`;
  el.innerHTML=`<div class="rbox" style="--c:${pl.color};--f:${pl.fg}"><div class="rhd"><span>${nm(p)}의 주사위</span><span class="rt">${title}</span></div><div class="rdice">${vals.map((_,i)=>`<span class="rd"><span class="bd q idle${dc}" style="animation-delay:-${i*.2}s">?</span><small></small></span>`).join('')}</div><div class="rres">${tap?'굴릴 차례예요':'굴리는 중…'}</div></div>`;
  el.classList.add('on');
  if(tap)await ask(title,desc,[{label:`주사위 ${vals.length}개 굴리기`,v:1,cls:'main wide'}],{t:'roll',def:1});
@@ -478,7 +492,7 @@ async function roll(p,title,vals,{mode='loc',hidden=false,tap=false,desc='',shor
  for(let f=0;f<frames;f++){ds.forEach(d=>d.innerHTML=die6(d6()));await wait(60*speed)}
  ds.forEach((d,i)=>{d.className=`bd land${dc}${hidden?' q hid':''}`;d.style.animationDelay='';d.innerHTML=hidden?'?':die6(vals[i]);d.nextElementSibling.textContent=label(vals[i])});
  const sum=vals.reduce((a,b)=>a+b,0);
- el.querySelector('.rres').innerHTML=hidden?`${pl.name}만 결과를 봤습니다`:mode==='sum'?`합 <b>${sum}</b>`:mode==='place'?'둘 중 한 곳에 놓을 수 있어요':mode==='heal'?(vals[0]>=5?'<b>치료 성공!</b>':'치료 실패…'):'좀비가 나타날 방';
+ el.querySelector('.rres').innerHTML=hidden?`${pl.name}만 결과를 봤습니다`:mode==='sum'?`합 <b>${sum}</b>`:mode==='place'?'둘 중 한 곳에 놓을 수 있어요':mode==='heal'?(vals[0]>=5?'<b>치료 성공!</b>':'치료 실패…'):mode==='chase'?(vals[0]<=th?'<b>좀비에게 쫓긴다!</b>':'무사히 따돌렸다'):'좀비가 나타날 방';
  await pause(short?.7:1);
  el.classList.remove('on');
  return vals;
@@ -489,7 +503,7 @@ const hideRoll=()=>$('#roll').classList.remove('on');
 async function vote(l,purpose,cands){
  G.vl=l;G.hl=l;if(!G.atk)G.vot=l;render();
  const voters=order(G.chief).filter(p=>own(p,l).length);
- const tally={};cands.forEach(c=>tally[c]=0);
+ const tally={};cands.forEach(c=>tally[c]=0);G.lastVotes={};
  for(const p of voters){
   G.cur=p;render();let w=votesAt(p,l),choice;
   if(purpose==='victim'&&hasItem(p,'mega')>=0){
@@ -500,7 +514,7 @@ async function vote(l,purpose,cands){
    const lab={truck:'스쿨버스를 뒤질 사람',chief:'반장',victim:'희생시킬 사람'}[purpose];
    choice=await ask(`${LOCS[l].n} 투표`,`${roomTag(l,purpose==='victim')}${lab}을 고르세요. 내 표: ${w}표`,cands.map(c=>({label:c===0?'나':name(c),sub:`${pts(c)}점 · 여기 ${own(c,l).length}명`,v:c,cls:purpose==='victim'&&c===0?'bad':''})),{t:'vote',def:()=>aiVote(0,cands,purpose)});
   } else choice=aiVote(p,cands,purpose);
-  tally[choice]+=w;
+  tally[choice]+=w;G.lastVotes[p]=choice;
   log(`${nm(p)} → ${nm(choice)} (${w}표)`,'dim');render();await pause(.7);
  }
  G.hl=0;G.vot=0;G.cur=-1;render();
@@ -514,6 +528,7 @@ async function vote(l,purpose,cands){
  return top[0];
 }
 function aiVote(p,cands,purpose){
+ if(isEsc()&&purpose==='victim'){const o=cands.filter(c=>c!==p);if(!o.length)return p;const g=o.filter(c=>G.grudge[p].has(c));if(g.length&&Math.random()<.7)return rnd(g);const h=o.filter(c=>me1(c)&&me1(c).hp===1);if(h.length&&Math.random()<.5)return rnd(h);return rnd(o)}
  if(purpose!=='victim')return cands.includes(p)?p:rnd(cands);
  const others=cands.filter(c=>c!==p);if(!others.length)return p;
  if(Math.random()<.25)return rnd(others);
@@ -565,7 +580,9 @@ async function bus(){
 
 /* ---------- 3. 반장 선출 ---------- */
 async function elect(){
- phase('반장 선출');const cs=charsAt(HQ);
+ phase('반장 선출');
+ if(!own(G.chief).length&&order(G.chief).length){G.chief=order(G.chief)[0];log(`반장이 사라져 ${nm(G.chief)}이(가) 반장을 맡습니다`,'z');render()}
+ const cs=charsAt(HQ);
  if(!cs.length){log(`교장실이 비어 있어 ${nm(G.chief)}이(가) 계속 반장입니다`,'dim');await pause(.5);return}
  const cands=[...new Set(cs.map(c=>c.owner))];
  const w=cands.length===1?cands[0]:await vote(HQ,'chief',cands);
@@ -620,11 +637,12 @@ async function forecast(){
 function danger(p,l,add=1){return G.zombies[l]+cntDice(known(p),l)-(l===YARD?0:defense(l)+add)}
 function aiDest(p){
  let best=YARD,bs=1e9;
- for(let l=1;l<=6;l++){if(!isOpen(l)||own(p).every(c=>c.loc===l))continue;
+ for(let l=1;l<=6;l++){if(!isOpen(l)||(!isEsc()&&own(p).every(c=>c.loc===l)))continue;
   const full=l!==YARD&&charsAt(l).length>=LOCS[l].cap;const t=full?YARD:l;
   let s=danger(p,t)+Math.random()*1.4;
   if(t===HQ&&G.chief!==p)s-=.6;
-  if(t===YARD&&G.deck.length+G.discard.length>=3)s-=.3;
+  if(isEsc()){const c=me1(p);if(t===YARD)s+=c.hp===1?2.5:-.4;if(t===CLINIC&&c.hp===1)s-=1.5;if(t===c.loc)s+=.2}
+  else if(t===YARD&&G.deck.length+G.discard.length>=3)s-=.3;
   if(t===RADIO||t===CLINIC)s-=.3;
   if(t===LAB&&hasItem(p,'molotov')<0&&!charsAt(LAB).some(c=>c.owner!==p))s-=.4;
   if(s<bs){bs=s;best=l}}
@@ -638,10 +656,10 @@ async function movement(){
  phase('이동');G.dest=[];G.mv=[];
  for(const p of [0,1,2,3]){if(!own(p).length)continue;
   if(p===0){
-   G.dest[0]=await ask('어디로 갈까요?',`몰래 고르면 한꺼번에 공개돼요. 내 이동 순서 ${order(G.chief).indexOf(0)+1}번째 · 내 학생이 모두 있는 방은 못 가요.`,
-    [1,2,3,4,5,6].map(l=>({label:`${l}. ${LOCS[l].n}`,sub:G.closed[l]?'봉쇄됨':`${charsAt(l).length}/${LOCS[l].cap>20?'∞':LOCS[l].cap} · 좀비 ${G.zombies[l]}${cntDice(known(0),l)?` +${cntDice(known(0),l)}`:''}`,v:l,dis:!isOpen(l)||own(0).every(c=>c.loc===l)})),{t:'move',def:()=>aiDest(0)});
+   G.dest[0]=await ask(isEsc()?'어디에 숨을까요?':'어디로 갈까요?',isEsc()?`몰래 고르면 한꺼번에 공개돼요. 지금 ${LOCS[me1(0).loc].n} · 제자리도 돼요. 복도는 아이템을 줍지만 쫓길 수 있어요.`:`몰래 고르면 한꺼번에 공개돼요. 내 이동 순서 ${order(G.chief).indexOf(0)+1}번째 · 내 학생이 모두 있는 방은 못 가요.`,
+    [1,2,3,4,5,6].map(l=>({label:`${l}. ${LOCS[l].n}`,sub:G.closed[l]?'봉쇄됨':`${charsAt(l).length}/${LOCS[l].cap>20?'∞':LOCS[l].cap} · 좀비 ${G.zombies[l]}${cntDice(known(0),l)?` +${cntDice(known(0),l)}`:''}`,v:l,dis:!isOpen(l)||(!isEsc()&&own(0).every(c=>c.loc===l))})),{t:'move',def:()=>aiDest(0)});
    const opts=own(0).filter(c=>c.loc!==G.dest[0]);
-   G.mv[0]=opts.length===1?opts[0].id:await ask(`누구를 ${LOCS[G.dest[0]].n}(으)로?`,'다른 사람들도 지금 몰래 고르고 있어요. 공개 전까지는 아무도 모릅니다.',opts.map(c=>({label:TYPES[c.type].n,sub:`지금 ${c.loc}. ${LOCS[c.loc].n} · ${TYPES[c.type].d}`,v:c.id,cls:'wide'})),{t:'move',def:()=>aiPick(0,G.dest[0]).id});
+   G.mv[0]=!opts.length?null:opts.length===1?opts[0].id:await ask(`누구를 ${LOCS[G.dest[0]].n}(으)로?`,'다른 사람들도 지금 몰래 고르고 있어요. 공개 전까지는 아무도 모릅니다.',opts.map(c=>({label:TYPES[c.type].n,sub:`지금 ${c.loc}. ${LOCS[c.loc].n} · ${TYPES[c.type].d}`,v:c.id,cls:'wide'})),{t:'move',def:()=>aiPick(0,G.dest[0]).id});
   } else {G.dest[p]=aiDest(p);const c=aiPick(p,G.dest[p]);G.mv[p]=c?c.id:null}
  }
  log('목적지와 학생 동시 공개!','r');log(`이동 순서: ${order(G.chief).map(p=>nm(p)).join(' → ')}`,'dim');
@@ -658,9 +676,9 @@ async function movement(){
  for(const p of order(G.chief)){
   step++;G.cur=p;render();log(`${step}번째: ${nm(p)} 차례`,'dim');await pause(.35);
   const dest=G.dest[p],c=G.mv[p]==null?null:G.chars[G.mv[p]];
-  if(!c||!c.alive||c.loc===dest){if(G.mv[p]==null)log(`${nm(p)}은(는) 움직일 학생이 없습니다`,'dim');continue}
+  if(!c||!c.alive||c.loc===dest){if(G.mv[p]==null)log(`${nm(p)}은(는) ${isEsc()?'제자리에 숨어 있습니다':'움직일 학생이 없습니다'}`,'dim');continue}
   let to=dest;
-  if(to!==YARD&&charsAt(to).length>=LOCS[to].cap){to=YARD;log(`${LOCS[dest].n}이(가) 꽉 차서 ${nm(p)}의 ${TYPES[c.type].n}은(는) 운동장으로 밀려났습니다`,'bad')}
+  if(to!==YARD&&charsAt(to).length>=LOCS[to].cap){to=YARD;log(`${LOCS[dest].n}이(가) 꽉 차서 ${nm(p)}의 ${TYPES[c.type].n}은(는) ${LOCS[YARD].n}(으)로 밀려났습니다`,'bad')}
   else log(`${nm(p)}의 ${TYPES[c.type].n}: ${c.loc}. ${LOCS[c.loc].n} → ${to}. ${LOCS[to].n}`);
   c.loc=to;G.hl=to;render();await pause(.7);
  }
@@ -679,6 +697,7 @@ async function arrive(){
  const b=most(l=>charsAt(l).filter(c=>c.type==='star').length);
  if(b){G.zombies[b]++;log(`아이돌을 알아본 좀비! ${LOCS[b].n}에 좀비 +1`,'z');render();hitRoom(b);await pause(.6)}
  if(!a&&!b)log('동점이라 추가 좀비는 없습니다','dim');
+ if(isEsc())await zombieMoves();
  await pause(.5);
 }
 
@@ -712,7 +731,7 @@ async function attacks(){
    if(u){useItem(p,'hide');hidden.add(p);log(`${nm(p)}이(가) 사물함에 숨었습니다`,'z');await pause(.5)}
   }
   let cands=present.filter(p=>!hidden.has(p));if(!cands.length)cands=present;
-  let victim;
+  let victim;G.lastVotes={};
   if(cands.length===1){victim=cands[0];log(`후보가 ${nm(victim)}뿐입니다`);await pause(.5)}
   else{log('누구를 복도로 내보낼지 투표합니다');await pause(.5);victim=await vote(l,'victim',cands)}
   if(l===CLINIC){
@@ -722,6 +741,7 @@ async function attacks(){
    if(v[0]>=5){G.zombies[l]=0;G.atk=0;log(`치료 성공(${v[0]})! 좀비들이 물러갔습니다`,'z');render();await pause();continue}
    log(`치료 실패(${v[0]})…`,'bad');await pause(.4);
   }
+  if(isEsc()){G.zombies[l]=0;G.atk=0;for(const q in G.lastVotes)if(G.lastVotes[q]===victim&&+q!==victim)G.grudge[victim].add(+q);G.lastVotes={};log(`${nm(victim)}이(가) 좀비에게 물렸습니다! "살려줘!"`,'bad');hitRoom(l);await bite(victim);const c=me1(victim);if(c&&l!==YARD){c.loc=YARD;log(`${nm(victim)}이(가) ${LOCS[YARD].n}(으)로 쫓겨났습니다`,'bad');render();await pause(.5)}continue}
   const mine=own(victim,l);let dead;
   const low=()=>mine.slice().sort((a,b)=>TYPES[a.type].v-TYPES[b.type].v)[0];
   if(victim===0){const id=mine.length===1?mine[0].id:await ask('누구를 희생시킬까요?',roomTag(l,1)+'내 학생 중 하나가 좀비에게 잡힙니다.',mine.map(c=>({label:TYPES[c.type].n,sub:`${TYPES[c.type].v}점`,v:c.id,cls:'bad'})),{t:'pick',def:()=>low().id});dead=G.chars[id]}
@@ -733,6 +753,162 @@ async function attacks(){
  }
  G.atk=0;phase('습격');render();
  for(let l=1;l<=6;l++)if(l!==YARD&&isOpen(l)&&!charsAt(l).length&&G.zombies[l]>=8){G.closed[l]=true;log(`${LOCS[l].n}에 좀비가 가득 차 방화셔터가 내려왔습니다 (봉쇄)`,'bad');render();await pause(.6)}
+}
+
+/* ---------- 탈출 모드 (1인 1캐릭터) ---------- */
+const zps=()=>[0,1,2,3].filter(p=>P()[p].z);
+const me1=p=>own(p)[0];
+const inRoomRooms=ex=>[1,2,3,5,6].filter(l=>isOpen(l)&&charsAt(l).length&&l!==ex);
+const where=p=>P()[p].z?'좀비가 됨':me1(p)?`지금 ${LOCS[me1(p).loc].n}`:'';
+async function bite(p,why=''){
+ const c=me1(p);if(!c)return;c.hp--;G.rec.add(p);vib([60,40,120]);flash();
+ if(c.hp<=0){c.alive=false;P()[p].z=true;log(`${nm(p)}이(가) 물려서 좀비가 되었습니다…${why}`,'bad');
+  if(p===0)await info('좀비가 되었습니다','끝이 아니에요. 이제부터 매 라운드 좀비 1마리를 원하는 방으로 보내고, 녹음된 목소리로 문을 두드려 남은 사람들을 속일 수 있어요. 살아서 버스를 타는 사람이 1명 이하면 좀비의 승리입니다.')}
+ else log(`${nm(p)}이(가) 물렸습니다! 부상 (♥♡)${why}`,'bad');
+ render();await pause(.6);
+}
+async function healPhase(){
+ for(const p of order(G.chief)){const c=me1(p);if(!c||c.hp>1)continue;
+  if(c.loc===CLINIC){c.hp=2;log(`${nm(p)}이(가) 양호실에서 치료를 받았습니다 (♥♥)`,'z');render();await pause(.5);continue}
+  if(hasItem(p,'heal')<0)continue;
+  const u=p===0?await ask('붕대를 쓸까요?','부상이 회복돼요 (♥♡ → ♥♥).',[{label:'쓰기',v:1,cls:'main'},{label:'아끼기',v:0}],{t:'item',def:1}):1;
+  if(u){useItem(p,'heal');c.hp=2;log(`${nm(p)}이(가) 붕대를 감았습니다 (♥♥)`,'z');render();await pause(.5)}
+ }
+}
+function aiOpen(p,voice,room){
+ const v=me1(voice);
+ if(P()[voice].z||!v)return Math.random()<.05;
+ if(v.loc!==YARD)return Math.random()<.08;
+ let pr=.62;if(zps().length)pr-=.15;if(charsAt(room).length>=LOCS[room].cap)pr-=.15;if(G.grudge[p].has(voice))pr-=.4;if(v.type==='star')pr+=.15;
+ return Math.random()<pr;
+}
+async function knock(room,voice,from){
+ const occ=order(G.chief).filter(q=>own(q,room).length);if(!occ.length)return;
+ const line=rnd(['열어줘!','살려줘! 문 좀 열어줘!','제발 열어줘, 쫓기고 있어!','나야, 빨리 열어줘!']);
+ G.hl=room;render();
+ const meIn=occ.includes(0);
+ log(meIn?`똑똑똑! ${LOCS[room].n} 문 밖에서 ${nm(voice)}의 목소리: "${line}"`:`누군가 ${LOCS[room].n} 문을 두드립니다: "${line} 나 ${name(voice)}야!"`,'r');await pause(.6);
+ let opener=null;
+ for(const q of occ){let o;
+  if(q===0){const v=me1(voice),hint=P()[voice].z?`${name(voice)}은(는) 이미 좀비가 됐어요!`:v&&v.loc!==YARD?`판을 보면 ${name(voice)}은(는) 지금 ${LOCS[v.loc].n}에 있어요.`:`${name(voice)}은(는) 지금 복도에 있어요. 진짜일 수도, 녹음일 수도.`;
+   o=await ask('문을 열어줄까요?',roomTag(room)+`"${line} 나 ${name(voice)}야!" · ${hint}`,[{label:'열어주기',sub:'진짜면 선물을 받아요',v:1,cls:'main'},{label:'모른 척',sub:'가짜면 좀비가 들어와요',v:0}],{t:'item',def:()=>aiOpen(0,voice,room)?1:0})}
+  else o=aiOpen(q,voice,room);
+  if(o){opener=q;break}
+ }
+ if(opener==null){
+  if(from!=null){log(`아무도 문을 열지 않았습니다…`,'bad');occ.forEach(q=>G.grudge[from].add(q));await bite(from,' (문 밖에서)')}
+  else log(`아무도 열지 않았습니다. 발소리가 멀어집니다${meIn?'':` (가짜였습니다)`}`,'dim');
+  G.hl=0;render();await pause(.4);return;
+ }
+ if(from!=null){
+  const c=me1(from);c.loc=room;
+  let gift=null;const its=P()[from].items;
+  if(its.length){const i=its.map((k,j)=>[ITEMS[k].p,j]).sort((a,b)=>a[0]-b[0])[0][1];gift=its.splice(i,1)[0]}else gift=draw();
+  if(gift)P()[opener].items.push(gift);
+  log(`${nm(opener)}이(가) 문을 열었습니다. 진짜 ${nm(from)}였어요! 고맙다며 ${gift?(opener===0||from===0?ITEMS[gift].n:'선물'):'고마움'}을(를) 건넸습니다`,'z');
+  if(G.grudge[opener])G.grudge[opener].delete(from);
+ } else {
+  log(`${nm(opener)}이(가) 문을 열자… 좀비였습니다! ${name(voice)}의 녹음된 목소리였어요`,'bad');
+  await bite(opener,' (가짜 목소리에 속아서)');
+ }
+ G.hl=0;render();await pause(.5);
+}
+function aiFake(z){
+ const recs=[...G.rec];if(!recs.length)return null;
+ const rs=inRoomRooms();if(!rs.length)return null;
+ const room=rs.find(l=>charsAt(l).some(c=>G.grudge[z]&&G.grudge[z].has(c.owner)))||rnd(rs);
+ const ok=recs.filter(v=>!own(v,room).length);if(!ok.length)return null;
+ const inC=ok.filter(v=>own(v,YARD).length);
+ return {room,voice:inC.length&&Math.random()<.7?rnd(inC):rnd(ok)};
+}
+async function corridor(){
+ phase('복도');render();
+ const inC=order(G.chief).filter(p=>own(p,YARD).length);
+ for(const p of inC){const it=draw();if(!it)break;P()[p].items.push(it);log(`${nm(p)}이(가) 복도에서 ${p===0?ITEMS[it].n:'무언가'}을(를) 주웠습니다`,p===0?'z':'dim')}
+ if(inC.length){render();await pause(.5)}
+ const ks=[];
+ for(const p of inC){
+  const v=[d6()],th=me1(p).type==='guard'?1:2;
+  if(p===0)await roll(0,'복도 추격',v,{mode:'chase',tap:true,th,desc:`주사위 1개. ${th===1?'1':'1·2'}이(가) 나오면 좀비에게 쫓겨요.`});
+  if(v[0]<=th){ks.push({from:p,voice:p});if(p===0)log('좀비에게 쫓깁니다!','r')}
+  else if(p===0)log('좀비를 따돌렸습니다','z');
+ }
+ if(G.rec.size){
+  for(const z of zps()){
+   if(z===0){
+    const rs=inRoomRooms();if(!rs.length)continue;
+    const room=await ask('좀비: 어느 방 문을 두드릴까요?','녹음된 목소리로 "열어줘!"라고 속여요. 열면 연 사람이 물립니다.',[...rs.map(l=>({label:`${l}. ${LOCS[l].n}`,sub:[...new Set(charsAt(l).map(c=>c.owner))].map(name).join('·'),v:l})),{label:'쉬기',v:0}],{t:'pick',def:()=>{const f=aiFake(0);return f?f.room:0}});
+    if(!room)continue;
+    const vs=[...G.rec].filter(v=>!own(v,room).length);if(!vs.length)continue;
+    const voice=await ask('누구 목소리로 할까요?','안에 있는 사람이 판을 보고 그 사람이 복도에 있는지 확인할 거예요.',vs.map(v=>({label:v===0?'나':name(v),sub:where(v),v})),{t:'pick',def:()=>rnd(vs)});
+    ks.push({room,voice,fake:1});
+   } else {const f=aiFake(z);if(f&&Math.random()<.8)ks.push({...f,fake:1})}
+  }
+  if(Math.random()<.3){const f=aiFake(-1);if(f)ks.push({...f,fake:1})}
+ }
+ for(const k of shuffle(ks)){
+  if(!k.fake){
+   if(!me1(k.from)||me1(k.from).loc!==YARD)continue;
+   const rs=inRoomRooms();let room;
+   if(!rs.length){log(`${nm(k.from)}이(가) 숨을 곳이 없습니다`,'bad');await bite(k.from,' (복도에서)');continue}
+   if(k.from===0)room=await ask('좀비에게 쫓겨요! 어느 방 문을 두드릴까요?','안에 있는 사람이 열어주면 들어가고, 내 아이템 하나를 선물로 줘요. 아무도 안 열면 물립니다.',[...rs.map(l=>({label:`${l}. ${LOCS[l].n}`,sub:[...new Set(charsAt(l).map(c=>c.owner))].map(name).join('·'),v:l})),{label:'버티기',sub:'그냥 물림',v:0,cls:'bad'}],{t:'pick',def:()=>rnd(rs)});
+   else room=rs.slice().sort((a,b)=>charsAt(a).filter(c=>G.grudge[c.owner].has(k.from)).length-charsAt(b).filter(c=>G.grudge[c.owner].has(k.from)).length+Math.random()-.5)[0];
+   if(!room){await bite(0,' (복도에서 버티다)');continue}
+   await knock(room,k.voice,k.from);
+  } else {
+   if(!charsAt(k.room).length||own(k.voice,k.room).length)continue;
+   await knock(k.room,k.voice,null);
+  }
+ }
+}
+async function zombieMoves(){
+ for(const z of zps()){
+  if(z!==0&&Math.random()>TUNE.zp)continue;
+  const rs=[1,2,3,4,5,6].filter(l=>isOpen(l)&&charsAt(l).length);if(!rs.length)break;
+  let t;
+  if(z===0)t=await ask('좀비: 어느 방을 덮칠까요?','내 좀비 1마리가 그 방으로 갑니다.',rs.map(l=>({label:`${l}. ${LOCS[l].n}`,sub:`${[...new Set(charsAt(l).map(c=>c.owner))].map(name).join('·')} · 좀비 ${G.zombies[l]} · 방어 ${defense(l)}`,v:l})),{t:'pick',def:()=>rnd(rs)});
+  else t=rs.find(l=>charsAt(l).some(c=>G.grudge[z].has(c.owner)))||rs.sort((a,b)=>(G.zombies[b]-defense(b))-(G.zombies[a]-defense(a)))[0];
+  G.zombies[t]++;log(`좀비가 된 ${nm(z)}이(가) ${LOCS[t].n}(으)로 향합니다`,'z');render();hitRoom(t);await pause(.45);
+ }
+}
+async function rescue(){
+ phase('구조 버스');G.showFc=false;render();
+ const liv=[0,1,2,3].filter(p=>own(p).length);const seats=Math.max(1,liv.length-1);
+ let left=null;
+ if(!liv.length)log('살아남은 사람이 없습니다…','bad');
+ else{
+  log(`새벽 6시! 구조 버스가 도착했지만 자리가 ${seats}개뿐입니다`,'r');await pause(.8);
+  if(liv.length>seats){
+   log('살아남은 사람끼리 투표로 1명을 두고 갑니다','r');const tally={};liv.forEach(p=>tally[p]=0);
+   for(const p of liv){const w=TYPES[me1(p).type].vote;let c;
+    if(p===0)c=await ask('구조 버스: 누구를 두고 갈까요?',`자리가 ${seats}개뿐이에요. 내 표: ${w}표`,liv.filter(q=>q!==0).map(q=>({label:name(q),sub:`${me1(q).hp>1?'♥♥':'♥♡'} · ${TYPES[me1(q).type].n}`,v:q})),{t:'vote',def:()=>aiVote(0,liv,'victim')});
+    else c=aiVote(p,liv,'victim');
+    tally[c]+=w;log(`${nm(p)} → ${nm(c)} (${w}표)`,'dim');await pause(.5)}
+   const mx=Math.max(...Object.values(tally)),top=liv.filter(p=>tally[p]===mx);
+   left=top.length===1?top[0]:own(G.chief).length?(G.chief===0?await ask('동점: 반장 결정','누구를 두고 갈까요?',top.filter(q=>q!==0).map(q=>({label:name(q),v:q})).concat(top.includes(0)?[{label:'나',v:0,cls:'bad'}]:[]),{t:'vote',def:()=>rnd(top.filter(q=>q!==0))}):aiTie(G.chief,top,'victim')):rnd(top);
+   log(`${nm(left)}을(를) 두고 버스가 떠납니다…`,'bad');
+  }
+ }
+ const esc=liv.filter(p=>p!==left);
+ hideRoll();closeSheet();render();
+ const fate=p=>esc.includes(p)?'탈출':p===left?'남겨짐':'좀비';
+ const meF=fate(0),zWin=esc.length<=1;
+ showOv(`<span class="kick">새벽 6시 · 탈출 ${esc.length}명</span><h2 class="scary">${meF==='탈출'?'탈출 성공':meF==='남겨짐'?'남겨짐':zWin?'좀비의 승리':'좀비가 됨'}</h2>
+ <p>${meF==='탈출'?'구조 버스에 올랐습니다. 살아남았어요!':meF==='남겨짐'?'투표로 버스에서 밀려났습니다…':zWin?'버스에 탄 사람이 1명 이하! 좀비가 된 내가 이겼습니다.':'버스가 떠났습니다. 다음엔 더 많이 끌어들여 보세요.'}</p>
+ <div class="rank">${[0,1,2,3].map(p=>`<div style="--c:${P()[p].color}"><span>${P()[p].name} · ${TYPES[G.chars[p].type].n}</span><b>${fate(p)}</b></div>`).join('')}</div>
+ <button class="big" id="again">다시 하기</button><button class="big alt" id="other">모드 바꾸기</button>`);
+ $('#again').onclick=()=>{closeOv();start(G.mode)};$('#other').onclick=()=>{closeOv();G=null;rules()};
+}
+async function playEsc(){
+ await decideOrder();
+ log(`내 학생은 ${TYPES[me1(0).type].mk} ${TYPES[me1(0).type].n}입니다. ${TYPES[me1(0).type].e}`,'z');
+ await firstZombies();await placement();
+ while(true){
+  G.round++;log(`밤 ${hr(G.round)}시`,'r');phase('시작');render();await pause(.6);
+  await healPhase();await lab();await elect();await forecast();await movement();await corridor();await arrive();await attacks();
+  if(alive().length<=1||G.round>=ESC_R)break;
+ }
+ await rescue();
 }
 
 /* ---------- 0. 순서 정하기 ---------- */
@@ -772,11 +948,11 @@ async function firstZombies(){
 /* ---------- 0. 초기 배치 ---------- */
 const aiPlace=opts=>opts.slice().sort((x,y)=>(G.zombies[x]-defense(x))-(G.zombies[y]-defense(y))+Math.random()-.5)[0];
 async function placement(){
- phase('초기 배치');log('초기 배치: 순서대로 주사위 2개를 굴려, 나온 두 방 중 한 곳에 학생을 놓습니다','r');render();await pause(.6);
+ phase('초기 배치');log(isEsc()?'처음 숨을 곳: 순서대로 주사위 2개를 굴려, 나온 두 방 중 한 곳에 숨습니다':'초기 배치: 순서대로 주사위 2개를 굴려, 나온 두 방 중 한 곳에 학생을 놓습니다','r');render();await pause(.6);
  for(let r=0;r<3;r++)for(const p of order(G.chief)){
   const left=own(p).filter(c=>c.loc===0);if(!left.length)continue;G.cur=p;render();
   const a=d6(),b=d6();const fit=l=>l===YARD||charsAt(l).length<LOCS[l].cap;
-  await roll(p,`초기 배치 ${r+1}/3`,[a,b],{mode:'place',tap:p===0,short:p!==0,desc:`주사위 2개를 굴려서 나온 두 방 중 한 곳에 학생을 놓아요. 남은 학생 ${left.length}명.`});
+  await roll(p,isEsc()?'처음 숨을 곳':`초기 배치 ${r+1}/3`,[a,b],{mode:'place',tap:p===0,short:p!==0,desc:`주사위 2개를 굴려서 나온 두 방 중 한 곳에 학생을 놓아요. 남은 학생 ${left.length}명.`});
   let opts=[...new Set([a,b])].filter(fit);if(!opts.length)opts=[YARD];
   let loc,c;
   if(p===0){
@@ -806,24 +982,26 @@ function end(){
  showOv(`<span class="kick">${G.round}라운드 · 생존 ${alive().length}명</span><h2 class="scary">${!own(0).length?'전멸':win?'생존 1위':'게임 종료'}</h2>
  <p>${!own(0).length?'내 학생이 모두 끌려갔습니다.':'살아남은 학생 점수로 순위를 매깁니다.'} (동점이면 남은 아이템이 많은 쪽 승리)</p>
  <div class="rank">${rk.map((r,i)=>`<div style="--c:${P()[r.p].color}"><span>${i+1}위 ${P()[r.p].name}</span><b>${r.s}점</b></div>`).join('')}</div>
- <button class="big" id="again">다시 하기</button>`);
- $('#again').onclick=()=>{closeOv();start()};
+ <button class="big" id="again">다시 하기</button><button class="big alt" id="other">모드 바꾸기</button>`);
+ $('#again').onclick=()=>{closeOv();start(G.mode)};$('#other').onclick=()=>{closeOv();G=null;rules()};
 }
-function start(){
- G={round:0,players:[{name:'나',color:'#e4572e',fg:'#fff',items:[]},{name:'지훈',color:'#2f7fd8',fg:'#fff',items:[]},{name:'수아',color:'#8e5bd6',fg:'#fff',items:[]},{name:'도윤',color:'#e3b005',fg:'#141414',items:[]}],
+function start(mode=rmode){
+ rmode=mode;try{localStorage.setItem('sd-mode',mode)}catch(e){}applyMode(mode);
+ G={mode,grudge:{0:new Set,1:new Set,2:new Set,3:new Set},rec:new Set,lastVotes:{},round:0,players:[{name:'나',color:'#e4572e',fg:'#fff',items:[]},{name:'지훈',color:'#2f7fd8',fg:'#fff',items:[]},{name:'수아',color:'#8e5bd6',fg:'#fff',items:[]},{name:'도윤',color:'#e3b005',fg:'#141414',items:[]}],
   chars:[],cur:-1,zombies:[0,0,0,0,0,0,0],closed:[],barr:{},chief:null,seat:[0,1,2,3],deck:[],discard:[],real:[],ann:[],cctv:{},dest:[],log:[],showFc:false,hl:0,atk:0,vot:0,vl:0,phase:''};
- G.deck=shuffle(Object.entries(DECK).flatMap(([k,n])=>Array(n).fill(k)));
+ G.deck=shuffle(Object.entries(mode==='esc'?DECK_ESC:DECK).flatMap(([k,n])=>Array(n).fill(k)));
  let id=0;
- for(let p=0;p<4;p++)for(const t of ['star','guard','hunter'])G.chars.push({id:id++,owner:p,type:t,loc:0,alive:true});
+ if(mode==='esc'){const T=['star','guard','hunter'],rs=shuffle([...T,rnd(T)]);for(let p=0;p<4;p++)G.chars.push({id:p,owner:p,type:rs[p],loc:0,alive:true,hp:2})}
+ else for(let p=0;p<4;p++)for(const t of ['star','guard','hunter'])G.chars.push({id:id++,owner:p,type:t,loc:0,alive:true});
  $('#log').innerHTML='';hideRoll();
- log('야간 자율학습 중 방화셔터가 내려왔습니다. 오늘은 하교 금지입니다');
- render();play();
+ log(mode==='esc'?'밤 10시, 방화셔터가 내려왔습니다. 새벽 6시 구조 버스까지 버티세요':'야간 자율학습 중 방화셔터가 내려왔습니다. 오늘은 하교 금지입니다');
+ render();(mode==='esc'?playEsc:play)();
 }
-function rules(){
- showOv(`<span class="kick">긴급 방송</span><h2 class="scary">하교 금지</h2>
- <p>야간 자율학습 중 좀비가 퍼졌습니다. 오늘은 아무도 하교할 수 없습니다. 방화셔터가 내려와 학교 밖으로는 나갈 수 없어요. 나와 AI 3명이 각자 학생 3명을 데리고 버팁니다. 생존자가 4명 이하로 줄면 끝나고, 살아남은 학생 점수가 가장 높은 사람이 이깁니다.</p>
+let rmode='classic';try{const m=localStorage.getItem('sd-mode');if(m==='esc'||m==='classic')rmode=m}catch(e){}
+const roomList=()=>`<h3>방 6곳 (주사위 눈 = 방 번호)</h3><ul>${[1,2,3,4,5,6].map(l=>`<li><b>${l}. ${LOCS[l].n}</b> (${capTxt(l)}) ${LOCS[l].d}</li>`).join('')}</ul>`;
+const classicRules=()=>` <p>야간 자율학습 중 좀비가 퍼졌습니다. 오늘은 아무도 하교할 수 없습니다. 방화셔터가 내려와 학교 밖으로는 나갈 수 없어요. 나와 AI 3명이 각자 학생 3명을 데리고 버팁니다. 생존자가 4명 이하로 줄면 끝나고, 살아남은 학생 점수가 가장 높은 사람이 이깁니다.</p>
  <h3>학생</h3><ul>${Object.values(TYPES).map(t=>`<li><b>${t.mk} ${t.n}</b> ${t.d}.</li>`).join('')}</ul>
- <h3>방 6곳 (주사위 눈 = 방 번호)</h3><ul>${[1,2,3,4,5,6].map(l=>`<li><b>${l}. ${LOCS[l].n}</b> (${capTxt(l)}) ${LOCS[l].d}</li>`).join('')}</ul>
+ ${roomList()}
  <h3>시작</h3><ul>
  <li><b>순서 정하기</b>: 모두 주사위 2개를 굴려 합이 높은 사람부터 진행 순서가 정해지고, 1등이 첫 반장이 됩니다. 동점이면 그 사람들끼리 다시 굴려요.</li>
  <li><b>첫 좀비</b>: 반장이 주사위 4개를 굴려 나온 방에 좀비를 1마리씩 놓습니다.</li>
@@ -840,8 +1018,22 @@ function rules(){
  <h3>제한 시간</h3><p>고를 때마다 제한 시간이 있어요(이동 30초, 투표 20초, 주사위 10초 등). 시간이 다 되면 무난한 쪽으로 자동 선택됩니다. 설정에서 빠듯하게 하거나 끌 수 있어요.</p>
  <h3>아이템</h3><ul>${Object.values(ITEMS).map(i=>`<li><b>${i.n}</b>: ${i.d}</li>`).join('')}</ul>
  <p class="sample">좀비 생존·투표 보드게임 장르에서 영감을 받은 오리지널 프로토타입입니다.</p>
- <button class="big" id="cls">${G?'돌아가기':'시작하기'}</button>`);
- $('#cls').onclick=()=>{closeOv();if(!G)start()};
+`;
+const escRules=()=>`<p><b>1인 1캐릭터 모드.</b> 나와 AI 3명이 각자 학생 1명이 되어 밤 10시부터 새벽 6시까지(8라운드) 버팁니다. 새벽 6시에 구조 버스가 오지만 <b>자리가 살아남은 사람보다 1개 적어요.</b> 버스에 타면 승리.</p>
+ <h3>내 학생 (판마다 무작위 직업)</h3><ul>${Object.values(TYPES).map(t=>`<li><b>${t.mk} ${t.n}</b> ${t.e}</li>`).join('')}</ul>
+ <h3>체력</h3><p>한 번 물리면 부상(♥♡, 방어력 -1), 두 번이면 좀비가 됩니다. 라운드를 양호실에서 시작하거나 붕대를 쓰면 회복돼요.</p>
+ <h3>복도</h3><p>운동장 대신 복도가 있어요. 복도에 있으면 매 라운드 아이템을 1개 줍지만, 주사위 1·2(운동부는 1)면 좀비에게 쫓깁니다. 쫓기면 사람이 있는 방 문을 두드려 "열어줘!" 해야 해요. 열어주면 그 방에 들어가고 연 사람에게 내 아이템을 선물로 줍니다. 아무도 안 열면 물려요. 문은 안에서만 열 수 있어서 빈 방에는 못 들어가요.</p>
+ <h3>가짜 목소리</h3><p>문을 두드리거나 비명을 지른 사람의 목소리는 녹음됩니다. 좀비가 된 플레이어(와 가끔 녹음기를 든 좀비)가 그 목소리로 문을 두드려요. 열어줬는데 가짜면 연 사람이 물립니다. 판을 보고 그 사람이 정말 복도에 있는지 확인하세요.</p>
+ <h3>좀비가 되면</h3><p>끝이 아니에요. 매 라운드 좀비 1마리를 원하는 방으로 보내고, 녹음된 목소리로 문을 두드려 복수하세요. 버스에 탄 사람이 1명 이하면 좀비의 승리.</p>
+ <h3>한 라운드</h3><ul><li>치료(양호실·붕대) → 화염병 제작 → 반장 선출 → 좀비 동선 방송(1·2번은 사실, 3·4번은 거짓 가능) → 숨을 곳 고르기(제자리도 가능) → <b>복도: 파밍·추격·노크</b> → 좀비 도착(좀비 플레이어 포함) → 습격</li>
+ <li><b>습격</b>: 보드게임 모드처럼 방 안에서 투표하지만, 뽑힌 사람은 끌려가는 대신 물리고(부상/좀비) 복도로 쫓겨납니다. 나에게 표를 던진 사람은 기억돼요(AI도 복수합니다).</li></ul>
+ ${roomList()}<h3>아이템</h3><ul>${Object.values(ITEMS).map(i=>`<li><b>${i.n}</b>: ${i.d}</li>`).join('')}</ul>`;
+function rules(){
+ const m=G?G.mode:rmode;if(!G)applyMode(m);
+ const tabs=G?'':`<div class="seg two">${[['classic','보드게임 모드'],['esc','탈출 모드 (1인 1캐릭터)']].map(([v,n])=>`<button class="sg${m===v?' on':''}" data-m="${v}">${n}</button>`).join('')}</div>`;
+ showOv(`<span class="kick">긴급 방송</span><h2 class="scary">하교 금지</h2>${tabs}${m==='esc'?escRules():classicRules()}<button class="big" id="cls">${G?'돌아가기':m==='esc'?'탈출 모드 시작':'보드게임 모드 시작'}</button>`);
+ document.querySelectorAll('#ovIn [data-m]').forEach(b=>b.onclick=()=>{rmode=b.dataset.m;rules()});
+ $('#cls').onclick=()=>{closeOv();if(!G)start(rmode)};
 }
 function settings(){
  const seg=(arr,cur,key)=>`<div class="seg">${arr.map(([v,n])=>`<button class="sg${cur===v?' on':''}" data-${key}="${v}">${n}</button>`).join('')}</div>`;
