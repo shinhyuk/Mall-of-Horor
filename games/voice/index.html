@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>목소리 도둑</title>
+<meta name="claude:search" content="좀비가 되어 무전기에서 엿들은 학생들의 말을 단어 하나씩 녹음하고, 그 단어를 이어 붙여 친구 목소리를 흉내 내 교실 문을 열게 만드는 말짓기 속임수 게임. 한 사람 목소리로만 말해야 하고 암호와 먹은 음식 같은 질문에 맞게 답해야 의심을 피한다. 단어마다 녹음된 사람 목소리 높이로 읽어 준다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#151113;--ink:#f3eee8;--dim:#9a9095;--red:#ff4136;--panel:#211b1e;--line:#33292d;--tape:#2a2226}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.big{font-family:"Black Han Sans",sans-serif;font-weight:400}
+#app{position:relative;height:100%;max-width:500px;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+#top{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
+#top .t{flex:1}
+#top .t b{display:block;font-size:20px;line-height:1.05}
+#top .t span{font-size:13px;color:var(--dim)}
+#rec{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--red)}
+#rec i{width:12px;height:12px;border-radius:50%;background:var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+#tts{min-width:44px;height:40px;padding:0 10px;border-radius:12px;background:var(--panel);font-size:13px;white-space:nowrap}
+#wt{position:absolute;left:50%;top:4px;width:min(44%,170px);transform:translateX(-50%);opacity:.9}
+#wt .led{animation:blink 1s steps(2) infinite}
+#brief{margin:0 14px;padding:8px 12px;border-radius:12px;background:var(--panel);font-size:14px;line-height:1.45}
+#brief b{font-weight:900}
+#stage{position:relative;flex:1;min-height:0;margin:8px 14px 0;overflow:hidden}
+/* 엿듣기 */
+#radio{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding-bottom:4px}
+.msg{padding:8px 10px 10px;border-radius:14px;background:var(--panel);border-left:5px solid var(--c);animation:in .25s ease-out;transition:opacity .6s,transform .6s}
+.msg.fade{opacity:.35}
+.msg.gone{opacity:0;transform:translateY(-20px)}
+@keyframes in{from{transform:translateY(16px);opacity:0}}
+.msg .who{font-size:13px;font-weight:900;color:var(--c);margin-bottom:4px}
+.ws{display:flex;flex-wrap:wrap;gap:5px}
+.w{padding:6px 10px;border-radius:9px;background:#00000040;border:2px solid var(--c);font-size:16px;font-weight:700;line-height:1.15}
+.w.got{background:var(--c);color:#111}
+.w:active{transform:scale(.94)}
+.static{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px)}
+/* 노크 */
+#door{position:absolute;inset:0;display:none;flex-direction:column;gap:8px}
+#door.on{display:flex}
+.dwrap{position:relative;flex:1;min-height:140px;border-radius:16px;background:linear-gradient(#3a2e27,#2a201b);border:6px solid #4d3c31;overflow:hidden}
+.dwrap .glass{position:absolute;left:18%;right:18%;top:10%;height:44%;border-radius:8px;background:linear-gradient(#c9d3d6,#8d999e);box-shadow:inset 0 0 0 4px #2a201b;overflow:hidden}
+.dwrap .sil{position:absolute;left:50%;bottom:-10%;width:46%;aspect-ratio:1/1.1;transform:translateX(-50%);opacity:.75;transition:transform .2s}
+.dwrap .knob{position:absolute;right:10%;top:60%;width:18px;height:18px;border-radius:50%;background:#c8a15a;box-shadow:0 3px 0 #6b5230}
+.dwrap.open{animation:open .9s ease-in forwards}
+@keyframes open{to{transform:perspective(600px) rotateY(-70deg);transform-origin:left}}
+.dwrap.shake{animation:dsh .4s}
+@keyframes dsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#q{position:absolute;left:10px;right:10px;bottom:10px;padding:10px 12px;border-radius:12px;background:#f5efe6;color:#1d1718;font-weight:900;font-size:17px;box-shadow:0 4px 0 #0008}
+#q small{display:block;font-weight:700;font-size:13px;color:#6b6064}
+#sus{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
+#sus .bar{flex:1;height:12px;border-radius:6px;background:#000;overflow:hidden;border:1px solid var(--line)}
+#sus .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb224,#ff4136);transition:width .4s}
+#ans{min-height:56px;padding:8px;border-radius:12px;background:#00000055;border:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+#ans:empty:before{content:"녹음한 단어를 눌러 말을 만드세요";color:var(--dim);font-size:14px;padding:6px}
+#ans .w.say{animation:say .3s}
+@keyframes say{50%{transform:scale(1.2)}}
+/* 테이프 */
+#tapeH{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 4px;font-size:13px;color:var(--dim)}
+#tapeH b{color:var(--ink);font-size:15px}
+#tape{margin:0 14px;min-height:92px;max-height:130px;overflow:auto;padding:8px;border-radius:12px;background:var(--tape);border:2px solid var(--line);display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+#tape:empty:before{content:"아직 녹음한 단어가 없어요";color:var(--dim);font-size:14px;padding:6px}
+#tape .w small{font-size:11px;font-weight:900;opacity:.8;margin-left:4px}
+#acts{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;padding:10px 14px 12px}
+#acts button{height:58px;border-radius:16px;font-size:20px;box-shadow:0 5px 0 #000}
+#clr{background:var(--panel)}
+#say{background:var(--red);color:#fff}
+#acts button:disabled{opacity:.35}
+.ov{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;background:#0f0c0df2;overflow:auto}
+.ov.on{display:flex}
+.ov h1{font-size:56px;line-height:1;margin:0;color:var(--red);text-shadow:0 5px 0 #000}
+.ov h2{font-size:32px;margin:0 0 6px;line-height:1.15}
+.ov p{max-width:350px;color:#d2c9cc;margin:8px auto}
+.cast{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.cast span{padding:4px 10px;border-radius:99px;border:2px solid var(--c);color:var(--c);font-weight:900;font-size:14px}
+.rules{text-align:left;max-width:350px;margin:6px auto;padding:0;list-style:none}
+.rules li{padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.btn{margin-top:14px;min-width:220px;height:58px;border-radius:16px;background:var(--red);color:#fff;font-size:22px;box-shadow:0 6px 0 #0009}
+.btn.sub{background:var(--panel);color:#d2c9cc;font-size:16px;height:46px;box-shadow:none}
+#toast{position:absolute;left:0;right:0;top:34%;text-align:center;z-index:15;pointer-events:none}
+#toast b{display:inline-block;font-size:30px;padding:6px 16px;border-radius:12px;background:#000d;animation:pop .3s cubic-bezier(.3,1.6,.6,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+#flash{position:absolute;inset:0;z-index:14;pointer-events:none;background:var(--red);opacity:0}
+#flash.on{animation:fl .6s}
+@keyframes fl{0%{opacity:.6}100%{opacity:0}}
+@media(max-height:700px){#tape{min-height:70px;max-height:96px}#acts button{height:50px}#brief{font-size:13px;padding:6px 10px}.w{padding:5px 8px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="t"><b class="big" id="nt">1일째 밤</b><span id="ph">무전 엿듣기</span></div>
+    <div id="rec" class="big"><i></i><span id="clock">25</span></div>
+    <button id="tts" aria-label="목소리 켜고 끄기">목소리</button>
+  </header>
+  <div id="brief"></div>
+  <main id="stage">
+    <svg id="wt" viewBox="0 0 120 170" aria-hidden="true"><rect x="78" y="2" width="9" height="46" rx="4" fill="#3a3236"/><rect x="18" y="34" width="84" height="134" rx="18" fill="#2b2428"/><rect x="18" y="34" width="84" height="134" rx="18" fill="none" stroke="#463b40" stroke-width="3"/><rect x="30" y="48" width="60" height="26" rx="5" fill="#120e10"/><text x="60" y="66" text-anchor="middle" font-size="12" font-weight="900" fill="#ff6a5c" font-family="sans-serif">CH 03</text><circle class="led" cx="94" cy="44" r="4" fill="#ff4136"/><rect x="32" y="86" width="56" height="5" rx="2.5" fill="#1a1517"/><rect x="32" y="97" width="56" height="5" rx="2.5" fill="#1a1517"/><rect x="32" y="108" width="56" height="5" rx="2.5" fill="#1a1517"/><rect x="32" y="119" width="56" height="5" rx="2.5" fill="#1a1517"/><rect x="32" y="130" width="56" height="5" rx="2.5" fill="#1a1517"/><rect x="32" y="141" width="56" height="5" rx="2.5" fill="#1a1517"/><rect x="12" y="70" width="8" height="30" rx="3" fill="#3a3236"/></svg>
+    <div id="radio"></div>
+    <div id="door">
+      <div class="dwrap" id="dw"><div class="glass"><svg class="sil" id="sil" viewBox="0 0 100 110"><circle cx="50" cy="34" r="22" fill="#2a2326"/><path d="M8 110c4-34 22-46 42-46s38 12 42 46Z" fill="#2a2326"/></svg></div><div class="knob"></div><div id="q"></div></div>
+      <div id="sus">의심<div class="bar"><i></i></div><span id="susN">0</span></div>
+      <div id="ans"></div>
+    </div>
+    <div class="static"></div>
+  </main>
+  <div id="tapeH"><span><b>녹음 테이프</b> · 누르면 <span id="tapeVerb">지워요</span></span><span id="slots">0/10</span></div>
+  <div id="tape"></div>
+  <div id="acts"><button id="clr" class="big">비우기</button><button id="say" class="big">이 목소리로 말하기</button></div>
+  <div id="toast"></div>
+  <div id="flash"></div>
+
+  <div id="title" class="ov on">
+    <h1 class="big">목소리 도둑</h1>
+    <p>당신은 목소리를 훔치는 좀비입니다. 교실에 숨은 학생이 문을 열게 만드세요.</p>
+    <div class="cast" id="castL"></div>
+    <ul class="rules">
+      <li>1. 무전기로 흘러나오는 말에서 <b>단어를 눌러 녹음</b>하세요. 말은 금방 잡음에 묻혀 사라져요.</li>
+      <li>2. 문을 두드리면 안에서 질문해요. 녹음한 단어를 이어 붙여 대답하세요.</li>
+      <li>3. <b>한 사람 목소리로만</b> 말해야 해요. 안에 있는 사람이 기다리는 친구인 척해야 합니다.</li>
+    </ul>
+    <p id="bestLine"></p>
+    <button class="btn big" id="start">무전기 켜기</button>
+  </div>
+  <div id="res" class="ov"></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const bat=s=>{const c=s.charCodeAt(s.length-1)-0xAC00;return c>=0&&c<11172&&c%28!==0};
+const iga=n=>n+(bat(n)?'이':'가'),iya=n=>n+(bat(n)?'이야':'야');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const wait=ms=>new Promise(r=>setTimeout(r,ms*(window.__speed??1)));
+let best=0,voiceOn=true;
+try{best=+localStorage.getItem('voice-best')||0;voiceOn=localStorage.getItem('voice-tts')!=='0'}catch(e){}
+
+/* 소리 */
+let ac=null;
+function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function tone(f,d=.1,type='square',v=.06,slide=0,when=0){const a=A();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d=.1,v=.2,freq=900,when=0,type='lowpass'){const a=A();if(!a)return;const t=a.currentTime+when,n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**2;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type=type;f.frequency.value=freq;g.gain.value=v;s.connect(f).connect(g).connect(a.destination);s.start(t)}
+const SFX={
+  rec:()=>tone(1500,.05,'square',.05),
+  full:()=>tone(200,.12,'square',.06),
+  squelch:()=>noise(.18,.12,2400,0,'bandpass'),
+  knock:()=>{for(let i=0;i<3;i++){noise(.07,1.1,300,i*.2);tone(95,.08,'sine',.3,.6,i*.2)}},
+  ok:()=>[660,880].forEach((f,i)=>tone(f,.1,'triangle',.08,0,i*.07)),
+  bad:()=>{tone(220,.3,'sawtooth',.08,.6)},
+  open:()=>{noise(.8,.3,600);[392,523,659,784].forEach((f,i)=>tone(f,.2,'square',.05,0,.3+i*.1))},
+  fail:()=>{noise(.5,.8,400);tone(70,.6,'sine',.4,.5)},
+};
+
+/* 목소리: 사람마다 높낮이가 다른 합성 음성 */
+const CAST={
+  jihun:{n:'지훈',c:'#4aa3ff',p:.7,r:1},
+  sua:{n:'수아',c:'#ff7ab0',p:1.6,r:1.05},
+  minjae:{n:'민재',c:'#3fd0b8',p:.95,r:.92},
+  harin:{n:'하린',c:'#ffb224',p:1.3,r:1.12},
+  dohyun:{n:'도현',c:'#b07bff',p:.45,r:.88},
+};
+const synth=window.speechSynthesis;
+let koVoice=null;
+function voices(){try{const v=synth.getVoices();koVoice=v.find(x=>/ko/i.test(x.lang))||null}catch(e){}}
+if(synth){voices();try{synth.onvoiceschanged=voices}catch(e){}}
+function speak(text,who,{rate=1}={}){
+  return new Promise(res=>{
+    if(!voiceOn||!synth||window.__noTTS){setTimeout(res,Math.min(1400,180+text.length*90)*(window.__speed??1));return}
+    try{const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';if(koVoice)u.voice=koVoice;u.pitch=CAST[who]?.p??1;u.rate=(CAST[who]?.r??1)*rate;
+      let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,2500+text.length*160);synth.speak(u)}catch(e){res()}
+  });
+}
+function hush(){try{synth&&synth.cancel()}catch(e){}}
+
+/* 밤 만들기 */
+const PW=['도시락','우산','고양이','칠판','라면','태극기','지우개','운동화','수박','종이컵'];
+const PLACE=['과학실','도서관','옥상','방송실','매점','음악실'];
+const FOOD=['떡볶이','삼각김밥','컵라면','초코우유','소시지빵','바나나우유'];
+const FILL=[['빨리','와'],['괜찮아','나야'],['문','열어','줘'],['진짜','무서워'],['조용히','해'],['지금','갈게'],['나야','나'],['여기','아무도','없어'],['배터리','얼마','안','남았어']];
+function makeNight(n){
+  const ids=shuffle(Object.keys(CAST));
+  const inside=ids[0],twoMissing=n>=2,miss=twoMissing?[ids[1],ids[2]]:[ids[1]],others=ids.slice(miss.length+1);
+  const target=miss[0],decoy=miss[1];
+  const pw=pick(PW),old=pick(PW.filter(x=>x!==pw)),room=pick(PLACE);
+  const foods=shuffle(FOOD);const food={};miss.forEach((m,i)=>food[m]=foods[i]);
+  const qs=n===1?['who','pw']:['who','pw','food'];
+  const L=[];
+  const say=(who,ws,key)=>L.push({who,ws,key});
+  say(inside,['다들','어디야','나',''+room+'에','숨어','있어']);
+  say(target,['나',CAST[target].n,'야','들려']);
+  if(n>=3){say(others[0],['암호',old,'맞지']);say(target,['암호','바뀌었어','이제',pw,'야'])}
+  else{say(others[0]||inside,['암호',pw,'맞지']);say(target,['오늘','암호는',pw,'야'])}
+  if(qs.includes('food'))miss.forEach(m=>say(m,['나','아까',food[m],'먹었어']));
+  if(decoy){say(decoy,['나',CAST[decoy].n,'야','지금','갈게']);say(decoy,['암호가','뭐였지','기억','안','나'])}
+  const fills=shuffle(FILL);
+  const speakers=[target,...(decoy?[decoy]:[]),...others,inside];
+  for(let i=0;i<(n>=3?5:4);i++)say(i<2?target:speakers[i%speakers.length],fills[i]);
+  // 순서: 안쪽 사람 첫 줄은 맨 앞, 나머지는 섞되 '바뀐 암호'는 예전 암호 뒤로
+  const first=L.shift();let rest=shuffle(L);
+  if(n>=3){const a=rest.findIndex(l=>l.ws.includes(old)),b=rest.findIndex(l=>l.ws.includes('바뀌었어'));if(a>b){const t=rest[a];rest[a]=rest[b];rest[b]=t}}
+  return{n,inside,miss,target,decoy,others,pw,old,room,food,qs,lines:[first,...rest],slots:Math.max(7,11-n),gap:Math.max(1500,2600-n*200),fade:Math.max(4200,6200-n*400)};
+}
+
+/* 상태 */
+let N=null,tape=[],ans=[],phase='title',night=1,sus=0,score=0,claimed=null,qi=0,busy=false,timer=0,left=0;
+function brief(){
+  const ins=CAST[N.inside],ms=N.miss.map(m=>`<b style="color:${CAST[m].c}">${CAST[m].n}</b>`).join(', ');
+  $('#brief').innerHTML=`과학관 3층 교실에 <b style="color:${ins.c}">${iga(ins.n)}</b> 숨어 있어요. ${iga(ins.n)} 기다리는 친구는 ${ms}. ${N.miss.length>1?'둘 중 한 명':'그 친구'}인 척해야 문이 열립니다.`;
+}
+function chip(w,who,extra=''){const c=CAST[who].c;return`<button class="w ${extra}" style="--c:${c}">${w}${extra.includes('t')?`<small>${CAST[who].n}</small>`:''}</button>`}
+function renderTape(){
+  $('#tape').innerHTML=tape.map((t,i)=>`<button class="w t" style="--c:${CAST[t.who].c}" data-i="${i}">${t.w}<small>${CAST[t.who].n}</small></button>`).join('');
+  $('#slots').textContent=`${tape.length}/${N?N.slots:10}`;
+  $('#tape').querySelectorAll('.w').forEach(b=>b.onclick=()=>{const t=tape[+b.dataset.i];
+    if(phase==='listen'){tape.splice(+b.dataset.i,1);renderTape();refreshGot()}
+    else if(phase==='knock'&&!busy){if(ans.length>=7)return;ans.push(t);renderAns();speak(t.w,t.who,{rate:1.2})}});
+}
+function renderAns(){
+  $('#ans').innerHTML=ans.map((t,i)=>`<button class="w got" style="--c:${CAST[t.who].c}" data-i="${i}">${t.w}</button>`).join('');
+  $('#ans').querySelectorAll('.w').forEach(b=>b.onclick=()=>{if(busy)return;ans.splice(+b.dataset.i,1);renderAns()});
+  $('#say').disabled=!ans.length||busy;
+}
+function refreshGot(){document.querySelectorAll('#radio .w').forEach(b=>{b.classList.toggle('got',tape.some(t=>t.w===b.dataset.w&&t.who===b.dataset.who))})}
+function toast(t,c='#fff'){$('#toast').innerHTML=`<b class="big" style="color:${c}">${t}</b>`;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').innerHTML='',1300)}
+
+/* 1단계: 엿듣기 */
+async function listen(){
+  phase='listen';$('#ph').textContent='무전 엿듣기 · 단어를 눌러 녹음';$('#tapeVerb').textContent='지워요';
+  $('#door').classList.remove('on');$('#radio').style.display='flex';$('#wt').style.display='';$('#radio').innerHTML='';
+  $('#acts').style.visibility='hidden';$('#rec').style.visibility='visible';
+  brief();renderTape();
+  const total=N.lines.length;let i=0;
+  left=Math.ceil((total*N.gap+N.fade)/1000);$('#clock').textContent=left;
+  clearInterval(timer);timer=setInterval(()=>{left=Math.max(0,left-1);$('#clock').textContent=left},1000*(window.__speed??1));
+  for(const l of N.lines){
+    if(phase!=='listen')return;
+    SFX.squelch();
+    const el=document.createElement('div');el.className='msg';el.style.setProperty('--c',CAST[l.who].c);
+    el.innerHTML=`<div class="who">${CAST[l.who].n}${l.who===N.inside?' (교실 안)':''}</div><div class="ws">${l.ws.map(w=>`<button class="w" data-w="${w}" data-who="${l.who}" style="--c:${CAST[l.who].c}">${w}</button>`).join('')}</div>`;
+    $('#radio').appendChild(el);
+    el.querySelectorAll('.w').forEach(b=>b.onclick=()=>record(b.dataset.w,b.dataset.who,b));
+    refreshGot();
+    const kids=[...$('#radio').children];if(kids.length>4)kids.slice(0,kids.length-4).forEach(k=>k.remove());
+    setTimeout(()=>el.classList.add('fade'),N.fade*.6*(window.__speed??1));
+    setTimeout(()=>{el.classList.add('gone');setTimeout(()=>el.remove(),600)},N.fade*(window.__speed??1));
+    speak(l.ws.join(' '),l.who);
+    i++;await wait(N.gap);
+  }
+  await wait(N.fade*.8);
+  if(phase!=='listen')return;
+  clearInterval(timer);hush();
+  knock();
+}
+function record(w,who,b){
+  if(phase!=='listen')return;A();
+  if(tape.some(t=>t.w===w&&t.who===who)){toast('이미 녹음함','#9a9095');return}
+  if(tape.length>=N.slots){SFX.full();toast('테이프가 꽉 찼어요 · 아래에서 지우세요','#ffb224');return}
+  tape.push({w,who});SFX.rec();renderTape();refreshGot();
+}
+
+/* 2단계: 노크 */
+const Q={
+  who:{q:'…누구야?',h:'이름을 대세요'},
+  pw:{q:'암호 대 봐.',h:'오늘 암호'},
+  food:{q:'너 아까 뭐 먹었다고 했지?',h:'그 친구가 먹은 것'},
+};
+async function knock(){
+  phase='knock';busy=true;$('#ph').textContent='문 두드리기 · 대답을 만드세요';$('#tapeVerb').textContent='대답에 넣어요';
+  $('#radio').style.display='none';$('#wt').style.display='none';$('#door').classList.add('on');$('#rec').style.visibility='hidden';$('#acts').style.visibility='visible';
+  $('#dw').className='dwrap';sus=0;qi=0;claimed=null;ans=[];renderAns();susBar();renderTape();
+  $('#q').innerHTML='';
+  if(!tape.length){$('#q').innerHTML='(녹음한 단어가 하나도 없다…)';}
+  SFX.knock();await wait(900);
+  busy=false;ask();
+}
+async function ask(){
+  const k=N.qs[qi];$('#q').innerHTML=`${Q[k].q}<small>${CAST[N.inside].n} · ${Q[k].h}</small>`;renderAns();
+  await speak(Q[k].q.replace('…',''),N.inside);
+}
+function susBar(){$('#sus .bar i').style.width=Math.min(100,sus)+'%';$('#susN').textContent=Math.min(100,sus)}
+async function reply(line,add,good){
+  $('#q').innerHTML=`${line}<small>${CAST[N.inside].n}</small>`;
+  if(add){sus+=add;susBar();$('#dw').classList.remove('shake');void $('#dw').offsetWidth;$('#dw').classList.add('shake');SFX.bad()}
+  if(good)SFX.ok();
+  await speak(line.replace(/[…?!]/g,' '),N.inside);
+  await wait(500);
+}
+async function sayIt(){
+  if(busy||!ans.length)return;A();busy=true;renderAns();
+  const els=[...$('#ans').children];
+  for(let i=0;i<ans.length;i++){els[i].classList.add('say');await speak(ans[i].w,ans[i].who,{rate:1.15})}
+  const k=N.qs[qi],ws=ans.map(a=>a.w),vs=[...new Set(ans.map(a=>a.who))];
+  if(vs.length>1){await reply('…목소리가 왜 자꾸 바뀌어? 너 누구야?',35);return after()}
+  const v=vs[0];
+  if(v===N.inside){await reply('그거… 내 목소리잖아?!',60);return after()}
+  if(claimed&&v!==claimed){await reply(`아까는 ${CAST[claimed].n} 목소리였는데…?`,45);return after()}
+  if(!N.miss.includes(v)){await reply(`${CAST[v].n}? 걔는 아까 무전으로 다른 데 있다고 했는데.`,50);return after()}
+  let ok=false,line='';
+  if(k==='who'){ok=ws.includes(CAST[v].n);line=ok?`${CAST[v].n}…? 진짜 ${iya(CAST[v].n)}?`:'…이름부터 말해.'}
+  if(k==='pw'){ok=ws.includes(N.pw);line=ok?'…맞아.':ws.includes(N.old)?'그건 예전 암호잖아.':'틀렸어.'}
+  if(k==='food'){ok=ws.includes(N.food[v]);line=ok?'…그래, 너 그거 좋아하지.':'그거 아니었잖아.'}
+  if(!ok){await reply(line,k==='who'?30:40);return after()}
+  if(!claimed)claimed=v;
+  const nat=ws.some(w=>['나야','나','빨리','괜찮아','진짜'].includes(w));
+  const pts=300+(nat?100:0);score+=pts;
+  sus=Math.max(0,sus-10);susBar();
+  toast(nat?`+${pts} 자연스러움!`:`+${pts}`,'#ffd23f');
+  await reply(line,0,true);
+  ans=[];qi++;
+  if(qi>=N.qs.length)return opened();
+  busy=false;ask();
+}
+async function after(){
+  ans=[];
+  if(sus>=100)return failed();
+  busy=false;ask();
+}
+async function opened(){
+  busy=true;SFX.open();
+  await reply('…들어와. 빨리.',0);
+  $('#dw').classList.add('open');
+  await wait(900);
+  const f=$('#flash');f.className='';void f.offsetWidth;f.className='on';
+  const bonus=Math.max(0,100-sus)*10;score+=bonus;
+  if(score>best){best=score;try{localStorage.setItem('voice-best',best)}catch(e){}}
+  hush();
+  $('#res').innerHTML=`<h2 class="big" style="color:var(--red)">교실 장악!</h2>
+<p>${iga(CAST[N.inside].n)} ${CAST[claimed].n}인 줄 알고 문을 열었어요.<br>"…근데 너 손이 왜 이렇게 차가워?"</p>
+<p>의심 ${sus} · 보너스 ${bonus.toLocaleString()} · 점수 <b class="big" style="font-size:26px">${score.toLocaleString()}</b></p>
+<button class="btn big" id="nx">다음 밤</button>`;
+  $('#res').classList.add('on');
+  $('#nx').onclick=()=>{$('#res').classList.remove('on');night++;startNight()};
+}
+async function failed(){
+  busy=true;SFX.fail();
+  $('#dw').classList.add('shake');
+  await reply('거짓말! 저리 가! (책상으로 문을 막는 소리)',0);
+  hush();
+  const real=CAST[N.target];
+  $('#res').innerHTML=`<h2 class="big">들켰다…</h2>
+<p>정답은 <b style="color:${real.c}">${real.n}</b> 목소리로 ${N.qs.map(k=>k==='who'?`"${real.n}"`:k==='pw'?`암호 "${N.pw}"`:`먹은 것 "${N.food[N.target]}"`).join(', ')}였어요.</p>
+<p>점수 ${score.toLocaleString()} · 최고 ${best.toLocaleString()}</p>
+<button class="btn big" id="nx">같은 밤 다시</button><button class="btn sub" id="home">처음으로</button>`;
+  $('#res').classList.add('on');
+  $('#nx').onclick=()=>{$('#res').classList.remove('on');startNight()};
+  $('#home').onclick=()=>{$('#res').classList.remove('on');night=1;score=0;$('#title').classList.add('on')};
+}
+function startNight(){
+  N=makeNight(night);tape=[];ans=[];
+  $('#nt').textContent=`${night}일째 밤`;
+  listen();
+}
+
+$('#say').onclick=sayIt;
+$('#clr').onclick=()=>{if(busy)return;ans=[];renderAns()};
+const ttsLbl=()=>$('#tts').textContent=voiceOn?'목소리':'무음';ttsLbl();
+$('#tts').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)hush();ttsLbl();try{localStorage.setItem('voice-tts',voiceOn?'1':'0')}catch(e){}};
+$('#start').onclick=()=>{A();if(synth){try{synth.speak(new SpeechSynthesisUtterance(''))}catch(e){}}$('#title').classList.remove('on');night=1;score=0;startNight()};
+$('#castL').innerHTML=Object.values(CAST).map(c=>`<span style="--c:${c.c}">${c.n}</span>`).join('');
+$('#bestLine').textContent=best?`최고 점수 ${best.toLocaleString()}`:'';
+N=makeNight(1);brief();renderTape();
+window.__voice={get N(){return N},get tape(){return tape},get ans(){return ans},get phase(){return phase},get sus(){return sus},record,sayIt,makeNight,setAns:a=>{ans=a;renderAns()}};
+}
+</script>
+</body>
+</html>
