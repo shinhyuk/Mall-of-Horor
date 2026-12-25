@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>숨죽여</title>
+<meta name="claude:search" content="밤의 교실 사물함 안에 숨어 문틈으로 바깥을 보며 새벽까지 버티는 숨참기 호러 게임. 화면을 누르고 있으면 숨을 참고, 오래 참을수록 놓을 때 헐떡이는 소리가 커진다. 좀비가 멈춰서 귀를 기울이거나 사물함 앞까지 다가오면 숨소리 하나로 들킨다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#e9ecef;--dim:#7d858d;--red:#ff3b30;--o2:#7fd3ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#050607;color:var(--ink);font:16px/1.4 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.big{font-family:"Black Han Sans",sans-serif;font-weight:400}
+#app{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+#top{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
+#top .t{flex:1}
+#top b{display:block;font-size:19px;line-height:1.1}
+#top span{font-size:13px;color:var(--dim)}
+#clock{font-size:26px;letter-spacing:1px;color:#cfd6dc}
+#o2{margin:0 14px;height:10px;border-radius:5px;background:#111;overflow:hidden;border:1px solid #22282d}
+#o2 i{display:block;height:100%;width:100%;background:var(--o2);transition:background .3s}
+#o2.low i{background:var(--red)}
+#wrap{position:relative;flex:1;min-height:0;margin-top:8px}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#pad{position:relative;margin:8px 14px 14px;height:118px;border-radius:22px;background:#111418;border:2px solid #252b31;display:flex;align-items:center;justify-content:center;flex-direction:column;touch-action:none;transition:background .15s,border-color .15s}
+#pad b{font-size:24px}
+#pad small{font-size:13px;color:var(--dim)}
+#pad.hold{background:#0c1a22;border-color:var(--o2)}
+#pad.hold b{color:var(--o2)}
+#pad.gasp{border-color:var(--red)}
+#phone{position:absolute;right:14px;top:-62px;width:64px;height:54px;border-radius:14px;background:#1d2a1d;border:2px solid #7cff7c;color:#b6ffb6;font-size:13px;font-weight:900;display:none;animation:buzz .09s linear infinite}
+#phone.on{display:block}
+@keyframes buzz{50%{transform:translateX(3px) rotate(2deg)}}
+#msg{position:absolute;left:0;right:0;top:12%;text-align:center;pointer-events:none;padding:0 16px}
+#msg b{display:inline-block;font-size:30px;padding:4px 16px;border-radius:10px;background:#000c;animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
+#msg small{display:block;font-size:15px;font-weight:700;margin-top:6px;text-shadow:0 2px 4px #000}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.ov{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;background:#050607f2;overflow:auto}
+.ov.on{display:flex}
+.ov h1{font-size:64px;line-height:1;margin:0 0 6px;color:#dfe6ea;text-shadow:0 0 18px #7fd3ff55}
+.ov h2{font-size:34px;margin:0 0 6px;line-height:1.15}
+.ov p{max-width:340px;color:#aeb6bd;margin:8px auto}
+.steps{text-align:left;max-width:340px;margin:6px auto;padding:0;list-style:none}
+.steps li{padding:7px 0;border-bottom:1px solid #1b2025;font-size:14px}
+.steps b{color:var(--o2)}
+.btn{margin-top:14px;min-width:220px;height:58px;border-radius:16px;background:#dfe6ea;color:#0a0c0e;font-size:22px}
+.btn.sub{background:#1b2025;color:#cfd6dc;font-size:16px;height:46px;margin-top:8px}
+@media(max-height:700px){#pad{height:96px}.ov h1{font-size:52px}.steps li{padding:5px 0}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="t"><b class="big" id="nt">1일째 밤</b><span id="st">사물함 안 · 문틈으로 보이는 2학년 3반</span></div>
+    <div id="clock" class="big">2:00</div>
+  </header>
+  <div id="o2"><i></i></div>
+  <div id="wrap"><canvas id="cv"></canvas><div id="msg"></div></div>
+  <div id="pad"><button id="phone">진동!<br>끄기</button><b class="big" id="padT">꾹 누르면 숨 참기</b><small id="padS">놓으면 숨을 쉬어요 · 오래 참을수록 놓을 때 헐떡여요</small></div>
+
+  <div id="title" class="ov on">
+    <h1 class="big">숨죽여</h1>
+    <p>야자 시간에 좀비가 들이닥쳤다. 교실 뒤 사물함에 몸을 구겨 넣었다. 새벽 5시, 첫 버스가 올 때까지만.</p>
+    <ul class="steps">
+      <li>화면 아래를 <b>꾹 누르고 있으면 숨을 참아요</b>. 산소가 바닥나면 크게 헐떡입니다.</li>
+      <li>숨소리는 가까울수록, 좀비가 <b>멈춰 귀를 기울일 때</b> 더 잘 들려요.</li>
+      <li>문틈 바로 앞까지 오면… 절대 숨 쉬지 마세요.</li>
+      <li>이어폰을 끼면 발소리 방향이 들려요.</li>
+    </ul>
+    <p id="bestLine"></p>
+    <button class="btn big" id="start">사물함 문 닫기</button>
+  </div>
+  <div id="res" class="ov"></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const TUNE=window.__tune||{base:.3,gain:22,visit:.3};
+let best=0;try{best=+localStorage.getItem('hush-best')||0}catch(e){}
+
+/* 소리 */
+let ac=null,master=null;
+function A(){if(window.__mute)return null;if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination)}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function out(pan){const a=A();if(!a)return null;if(pan!=null&&a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=clamp(pan,-1,1);p.connect(master);return p}return master}
+function tone(f,d,type,v,slide,pan,when=0){const a=A();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out(pan));o.start(t);o.stop(t+d+.05)}
+function hiss(d,v,freq,q,pan,when=0,type='bandpass'){const a=A();if(!a)return;const t=a.currentTime+when,n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++){const k=i/n;c[i]=(Math.random()*2-1)*Math.sin(Math.PI*k)}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type=type;f.frequency.value=freq;f.Q.value=q;g.gain.value=v;s.connect(f).connect(g).connect(out(pan));s.start(t)}
+const SFX={
+  step:(v,pan)=>{hiss(.09,v*1.4,160,1.2,pan,0,'lowpass');tone(70,.1,'sine',v*.5,.6,pan)},
+  groan:(v,pan)=>{tone(rnd(95,130),1.1,'sawtooth',v*.08,.7,pan);hiss(.9,v*.15,500,3,pan)},
+  sniff:(v,pan)=>{for(let i=0;i<3;i++)hiss(.12,v*.5,2600,4,pan,i*.16)},
+  inhale:v=>hiss(.7,v,1300,.8,0),exhale:v=>hiss(.8,v,700,.7,0),
+  gasp:()=>{hiss(.35,.9,1600,.6,0);hiss(.6,.7,800,.6,0,.35)},
+  beat:v=>{tone(52,.13,'sine',v,0,null);tone(46,.11,'sine',v*.7,0,null,.17)},
+  buzz:()=>{for(let i=0;i<6;i++)tone(150,.06,'square',.08,0,.6,i*.08)},
+  bang:()=>{hiss(.4,1.2,300,.5,0,0,'lowpass');tone(60,.5,'sawtooth',.5,.4,0)},
+  scream:()=>{tone(700,.9,'sawtooth',.25,.3,0);hiss(1,.8,1800,.5,0)},
+  dawn:()=>[392,494,587,784].forEach((f,i)=>tone(f,.5,'triangle',.12,0,null,i*.15)),
+};
+
+/* 밤 설정 */
+const NIGHTS=[
+  {len:45,z:1,spd:1,listen:.3,phone:0,txt:'혼자 남은 줄 알았는데, 발소리가 들린다.'},
+  {len:55,z:1,spd:1.15,listen:.4,phone:2,txt:'주머니 속 휴대폰… 무음으로 해 뒀던가?'},
+  {len:60,z:2,spd:1.1,listen:.4,phone:1,txt:'둘이다.'},
+  {len:70,z:2,spd:1.25,listen:.5,phone:2,txt:'이번엔 냄새를 맡는다.',sniff:1},
+];
+const night=i=>{const n=NIGHTS[Math.min(i,NIGHTS.length-1)],k=Math.max(0,i-NIGHTS.length+1);return{...n,len:n.len+k*8,spd:n.spd+k*.07,listen:Math.min(.7,n.listen+k*.05),z:n.z+(k>=2?1:0)}};
+
+/* 상태 */
+let G=null,ni=0,run=false;
+function mkZ(i){return{x:i?.7:-.9,d:rnd(.6,.95),tx:rnd(-.8,.8),td:rnd(.3,1),st:'walk',t:0,stepT:0,ph:rnd(0,9),look:0,sus:0}}
+function startNight(){
+  const N=night(ni);
+  G={N,T:0,o2:100,hold:false,gaspT:0,noise:0,breathT:0,sus:0,zs:Array.from({length:N.z},(_,i)=>mkZ(i)),phone:null,phoneAt:[],shake:0,flash:0,over:false,beatT:0,fog:0,heard:0,eye:0};
+  for(let i=0;i<N.phone;i++)G.phoneAt.push(rnd(12,N.len-8));
+  if(N.z>1){G.zs[1].d=1.2;G.zs[1].t=-rnd(6,12)}
+  $('#nt').textContent=`${ni+1}일째 밤`;$('#res').classList.remove('on');
+  msg(`${ni+1}일째 밤`,N.txt,'#cfd6dc',2600);run=true;
+}
+
+/* 입력: 누르고 있는 동안 숨 참기 */
+const pad=$('#pad');let holding=false;
+const setHold=v=>{holding=v;pad.classList.toggle('hold',v)};
+pad.addEventListener('pointerdown',e=>{if(e.target.id==='phone')return;A();setHold(true);pad.setPointerCapture(e.pointerId)});
+['pointerup','pointercancel','lostpointercapture'].forEach(k=>pad.addEventListener(k,e=>{if(e.target.id==='phone')return;setHold(false)}));
+addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();if(!e.repeat){A();setHold(true)}}});
+addEventListener('keyup',e=>{if(e.key===' ')setHold(false)});
+$('#phone').addEventListener('pointerdown',e=>{e.stopPropagation();if(G&&G.phone){G.phone=null;$('#phone').classList.remove('on');tone(900,.05,'square',.05,0,null)}});
+
+/* 갱신 */
+function step(dt){
+  const g=G,N=g.N;g.T+=dt;
+  const h=window.__hold!=null?window.__hold:holding;
+  // 숨
+  if(g.gaspT>0){g.gaspT-=dt;g.hold=false;g.noise=1;g.o2=Math.min(100,g.o2+30*dt)}
+  else if(h){g.hold=true;g.o2-=13*dt;g.noise=0;if(g.o2<=0){g.o2=0;g.gaspT=1.3;SFX.gasp();msg('헉…!','숨이 터졌다','#ff3b30',1200)}}
+  else{g.hold=false;g.o2=Math.min(100,g.o2+24*dt);const lack=1-g.o2/100;g.noise=TUNE.base+.7*lack*lack;
+    g.breathT-=dt;if(g.breathT<=0){g.breathT=1.6-lack*.9;const v=.05+g.noise*.35;(g.breathIn=!g.breathIn)?SFX.inhale(v):SFX.exhale(v);g.fog=Math.min(1,g.fog+.3+lack)}}
+  g.fog=Math.max(0,g.fog-dt*.6);
+  // 휴대폰
+  if(g.phoneAt.length&&g.T>=g.phoneAt[0]){g.phoneAt.shift();g.phone={t:0};$('#phone').classList.add('on')}
+  if(g.phone){g.phone.t+=dt;if(Math.floor(g.phone.t*2.5)!==Math.floor((g.phone.t-dt)*2.5))SFX.buzz();if(window.__bot&&g.phone.t>.6){g.phone=null;$('#phone').classList.remove('on')}}
+  const phoneN=g.phone?.55:0;
+  // 좀비
+  let danger=0,near=1.5;g.heard=0;
+  for(const z of g.zs){
+    z.t+=dt;if(z.t<0)continue;
+    const sp=.13*N.spd;
+    if(z.st==='walk'){
+      const dx=z.tx-z.x,dd=z.td-z.d,l=Math.hypot(dx,dd);
+      if(l<.03){const r=Math.random();if(r<TUNE.visit*(.6+ni*.15)&&!G.zs.some(o=>o!==z&&(o.st==='come'||o.st==='check'))){z.st='come';z.t=0;SFX.groan(.8,z.x)}else if(r<TUNE.visit+N.listen){z.st='listen';z.t=0;z.dur=rnd(2,4)}else{z.tx=rnd(-.85,.85);z.td=rnd(.2,1)}}
+      else{z.x+=dx/l*sp*dt;z.d+=dd/l*sp*dt}
+    }else if(z.st==='listen'){z.look=Math.sin(z.t*1.3);if(z.t>z.dur){z.st='walk';z.tx=rnd(-.85,.85);z.td=rnd(.2,1)}}
+    else if(z.st==='come'){const dx=-z.x*.15,dd=.04-z.d,l=Math.hypot(dx,dd);if(l>.02){z.x+=dx/l*sp*1.15*dt;z.d+=dd/l*sp*1.15*dt}else{z.st='check';z.t=0;z.dur=rnd(3.5,5.5);if(N.sniff)SFX.sniff(1,0)}}
+    else if(z.st==='check'){z.look=Math.sin(z.t*.8)*.3;if(z.t>z.dur){if(z.sus<65){z.st='walk';z.tx=rnd(-.8,.8);z.td=rnd(.6,1);z.sus*=.4;msg('…지나갔다','','#cfd6dc',1300)}else z.t=z.dur-1}}
+    // 듣기
+    const mult=z.st==='listen'?2.3:z.st==='check'?3.2:1;
+    const heard=(g.noise+phoneN)*Math.pow(clamp(1-z.d*.85,0,1),2)*mult;
+    g.heard=Math.max(g.heard,heard);
+    if(heard>.03)z.sus+=heard*TUNE.gain*dt;else z.sus=Math.max(0,z.sus-5*dt);
+    if(N.sniff&&z.st==='check')z.sus+=4*dt;
+    if(z.sus>38&&(z.st==='walk'||z.st==='listen')){z.st='come';z.t=0;SFX.groan(1,z.x)}
+    if(z.st==='come'&&z.sus<5&&z.t>8){z.st='walk';z.tx=rnd(-.8,.8);z.td=rnd(.5,1)}
+    if(z.sus>=100)return caught();
+    // 발소리
+    const moving=z.st==='walk'||z.st==='come';
+    if(moving){z.stepT-=dt;if(z.stepT<=0){z.stepT=.55/N.spd;SFX.step(.08+.9*Math.pow(1-z.d*.8,2),z.x*(1-z.d*.3))}}
+    if(Math.random()<dt*.06)SFX.groan(.4+.6*(1-z.d),z.x);
+    danger=Math.max(danger,(1-z.d)*.7+z.sus/100*.6);near=Math.min(near,z.d);
+  }
+  g.sus=Math.max(...g.zs.map(z=>z.sus));
+  // 심장
+  g.beatT-=dt;if(g.beatT<=0){g.beatT=clamp(1.05-danger*.75,.28,1.05);SFX.beat(.15+danger*.5)}
+  g.danger=danger;g.near=near;
+  g.shake=Math.max(0,g.shake-dt*20);
+  if(g.T>=N.len)return dawn();
+}
+function caught(){
+  const g=G;g.over=true;run=false;setHold(false);SFX.bang();setTimeout(SFX.scream,250);g.flash=1;g.dead=true;
+  $('#phone').classList.remove('on');
+  const left=Math.max(0,g.N.len-g.T);
+  setTimeout(()=>{$('#res').innerHTML=`<h2 class="big" style="color:#ff3b30">문이 열렸다</h2><p>${ni+1}일째 밤, 첫 버스까지 ${Math.ceil(left)}초 남았었다.</p><p>버틴 밤 ${ni}일 · 최고 ${best}일</p><button class="btn big" id="again">같은 밤 다시</button><button class="btn sub" id="home">처음부터</button>`;
+    $('#res').classList.add('on');$('#again').onclick=()=>startNight();$('#home').onclick=()=>{ni=0;startNight()}},1300);
+}
+function dawn(){
+  const g=G;g.over=true;run=false;setHold(false);SFX.dawn();$('#phone').classList.remove('on');
+  ni++;if(ni>best){best=ni;try{localStorage.setItem('hush-best',best)}catch(e){}}
+  $('#res').innerHTML=`<h2 class="big" style="color:#ffd27a">새벽 5시</h2><p>멀리서 첫 버스 소리. ${ni}일째 밤을 버텼다.</p><p>그런데… 버스는 오지 않았다.</p><button class="btn big" id="nx">다음 밤</button>`;
+  $('#res').classList.add('on');$('#nx').onclick=()=>startNight();
+}
+let msgT=0;
+function msg(b,s,c,ms){$('#msg').innerHTML=`<b class="big" style="color:${c}">${b}</b>${s?`<small>${s}</small>`:''}`;clearTimeout(msgT);msgT=setTimeout(()=>$('#msg').innerHTML='',ms)}
+
+/* 그리기 */
+const cv=$('#cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||390;H=cv.clientHeight||500;cv.width=W*DPR;cv.height=H*DPR}
+new ResizeObserver(resize).observe(cv);resize();
+function vent(){const vw=W*.86,vh=Math.min(H*.86,vw*1.45),vx=(W-vw)/2,vy=Math.max(8,(H-vh)/2-4);const n=Math.round(vh/46),gap=vh/n,sh=gap*.52;return{vx,vy,vw,vh,n,gap,sh}}
+function scene(V,T){
+  const {vx,vy,vw,vh}=V,hz=vy+vh*.42,fl=vy+vh;
+  // 벽, 칠판, 창
+  cx.fillStyle='#0d1318';cx.fillRect(vx,vy,vw,hz-vy);
+  cx.fillStyle='#132018';cx.fillRect(vx+vw*.18,vy+vh*.1,vw*.5,vh*.2);cx.strokeStyle='#3a2e22';cx.lineWidth=4;cx.strokeRect(vx+vw*.18,vy+vh*.1,vw*.5,vh*.2);
+  cx.fillStyle='#ffffff18';cx.font=`${vw*.04}px "Noto Sans KR"`;cx.fillText('자습',vx+vw*.24,vy+vh*.18);cx.fillText('살려줘',vx+vw*.45,vy+vh*.25);
+  for(let i=0;i<2;i++){const wx=vx+vw*(.74+i*.12);cx.fillStyle='#1d3a55';cx.fillRect(wx,vy+vh*.06,vw*.1,vh*.3);cx.fillStyle='#9cc7ee22';cx.fillRect(wx,vy+vh*.06,vw*.1,vh*.3)}
+  cx.fillStyle='#dde9f5';cx.beginPath();cx.arc(vx+vw*.8,vy+vh*.13,vw*.025,0,7);cx.fill();
+  // 바닥
+  const fg=cx.createLinearGradient(0,hz,0,fl);fg.addColorStop(0,'#10151a');fg.addColorStop(1,'#1c2329');cx.fillStyle=fg;cx.fillRect(vx,hz,vw,fl-hz);
+  // 달빛
+  cx.fillStyle='#8fb8e010';cx.beginPath();cx.moveTo(vx+vw*.74,hz);cx.lineTo(vx+vw*.98,hz);cx.lineTo(vx+vw*.7,fl);cx.lineTo(vx+vw*.3,fl);cx.fill();
+  // 책상 (원근)
+  const items=[];
+  for(let r=0;r<4;r++)for(let c=-2;c<=2;c++){const d=.15+r*.25;items.push({d,draw:()=>desk(V,c*.42,d)})}
+  for(const z of G.zs)if(z.t>=0&&z.d<1.15)items.push({d:z.d,draw:()=>zombie(V,z,T)});
+  items.sort((a,b)=>b.d-a.d).forEach(i=>i.draw());
+}
+function proj(V,x,d){const {vx,vy,vw,vh}=V,hz=vy+vh*.42,fl=vy+vh;const k=1-clamp(d,0,1.2)*.75;return{X:vx+vw/2+x*vw*.55*k,Y:hz+(fl+vh*.25-hz)*Math.pow(k,1.6)-vh*.12,s:vw*.32*Math.pow(k,1.5)}}
+function desk(V,x,d){const p=proj(V,x,d),w=p.s*.55,h=p.s*.12;cx.fillStyle='#2a2119';cx.fillRect(p.X-w/2,p.Y-p.s*.25,w,h);cx.fillStyle='#17120d';cx.fillRect(p.X-w/2+2,p.Y-p.s*.25+h,3,p.s*.22);cx.fillRect(p.X+w/2-5,p.Y-p.s*.25+h,3,p.s*.22)}
+function zombie(V,z,T){
+  const p=proj(V,z.x,z.d),s=p.s*1.25,bob=(z.st==='walk'||z.st==='come')?Math.sin(T*7*G.N.spd+z.ph)*s*.02:0,X=p.X,Y=p.Y+bob;
+  cx.save();cx.translate(X,Y);
+  cx.fillStyle='#000a';cx.beginPath();cx.ellipse(0,0,s*.22,s*.05,0,0,7);cx.fill();
+  cx.fillStyle='#07090b';
+  cx.beginPath();cx.moveTo(-s*.16,0);cx.lineTo(-s*.2,-s*.62);cx.quadraticCurveTo(0,-s*.75,s*.2,-s*.62);cx.lineTo(s*.16,0);cx.fill();
+  cx.strokeStyle='#07090b';cx.lineWidth=s*.07;cx.lineCap='round';cx.beginPath();cx.moveTo(-s*.19,-s*.58);cx.lineTo(-s*.26,-s*.25+Math.sin(T*2+z.ph)*s*.02);cx.moveTo(s*.19,-s*.58);cx.lineTo(s*.27,-s*.27);cx.stroke();
+  const hx=z.look*s*.05;cx.beginPath();cx.ellipse(hx,-s*.8,s*.1,s*.12,z.look*.3+.15,0,7);cx.fill();
+  // 달빛 테두리
+  cx.strokeStyle='#8fb8e033';cx.lineWidth=2;cx.beginPath();cx.arc(hx,-s*.8,s*.11,-1.2,.4);cx.stroke();
+  if(z.d<.6){cx.fillStyle=`rgba(255,40,30,${.9-z.d})`;cx.fillRect(hx-s*.045,-s*.83,s*.025,s*.015);cx.fillRect(hx+s*.02,-s*.83,s*.025,s*.015)}
+  cx.restore();
+  if(z.st==='listen'&&z.d<.9){cx.fillStyle='#cfd6dc';cx.font=`${Math.max(14,s*.1)}px "Black Han Sans"`;cx.textAlign='center';cx.fillText('…',X+hxw(z,s),Y-s*.98)}
+}
+const hxw=(z,s)=>z.look*s*.05;
+function faceAtDoor(V,z,T){
+  // 문틈 바로 앞: 얼굴이 틈을 가득 채움
+  const {vx,vy,vw,vh}=V,k=clamp(1-z.d/.12,0,1);if(k<=0)return;
+  cx.globalAlpha=k;cx.fillStyle='#1a1e1a';cx.fillRect(vx,vy,vw,vh);
+  const ex=vx+vw/2+Math.sin(T*.7)*vw*.08,ey=vy+vh*(.36+Math.sin(T*.5)*.04);
+  cx.fillStyle='#4b5a48';cx.beginPath();cx.ellipse(ex,ey+vh*.2,vw*.5,vh*.6,0,0,7);cx.fill();
+  for(const sx of[-1,1]){cx.fillStyle='#d8d2b8';cx.beginPath();cx.ellipse(ex+sx*vw*.17,ey,vw*.09,vh*.045,0,0,7);cx.fill();cx.fillStyle='#a8120c';cx.beginPath();cx.arc(ex+sx*vw*.17+Math.sin(T*1.7)*vw*.03,ey,vh*.03,0,7);cx.fill()}
+  cx.strokeStyle='#2a1a14';cx.lineWidth=3;cx.beginPath();cx.moveTo(ex-vw*.2,ey+vh*.32);cx.quadraticCurveTo(ex,ey+vh*.38,ex+vw*.2,ey+vh*.31);cx.stroke();
+  cx.globalAlpha=1;
+}
+function draw(){
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#030405';cx.fillRect(0,0,W,H);if(!G)return;
+  const V=vent(),T=G.T;
+  const sh=G.shake?rnd(-G.shake,G.shake):0,br=G.hold?0:Math.sin(T*3)*2*(1+G.noise*2);
+  cx.save();cx.translate(sh,sh+br);
+  // 바깥 장면은 문틈으로만
+  cx.save();cx.beginPath();for(let i=0;i<V.n;i++)cx.rect(V.vx,V.vy+i*V.gap+(V.gap-V.sh)/2,V.vw,V.sh);cx.clip();
+  scene(V,T);const close=G.zs.filter(z=>z.t>=0).sort((a,b)=>a.d-b.d)[0];if(close)faceAtDoor(V,close,T);
+  // 입김
+  if(G.fog>0){cx.fillStyle=`rgba(200,215,225,${G.fog*.12})`;cx.fillRect(V.vx,V.vy,V.vw,V.vh)}
+  cx.restore();
+  // 사물함 철판
+  cx.fillStyle='#14181c';cx.beginPath();cx.rect(-20,-20,W+40,H+40);for(let i=0;i<V.n;i++){const y=V.vy+i*V.gap+(V.gap-V.sh)/2;cx.rect(V.vx+V.vw,y,-V.vw,V.sh)}cx.fill('evenodd');
+  for(let i=0;i<V.n;i++){const y=V.vy+i*V.gap+(V.gap-V.sh)/2;cx.fillStyle='#262c32';cx.fillRect(V.vx,y+V.sh,V.vw,2);cx.fillStyle='#050607';cx.fillRect(V.vx,y-2,V.vw,2)}
+  cx.fillStyle='#1b2025';cx.fillRect(W*.08,V.vy+V.vh+H*.06,W*.84,3);
+  cx.fillStyle='#2a3036';cx.fillRect(W*.82,V.vy+V.vh+H*.12,W*.05,H*.08);
+  cx.restore();
+  // 비네트: 숨 참으면 조여 오고, 산소가 없으면 붉게
+  const lack=1-G.o2/100,tight=G.hold?.25+lack*.5:.1;
+  const vg=cx.createRadialGradient(W/2,H*.4,Math.min(W,H)*(.55-tight*.4),W/2,H*.4,Math.max(W,H)*.8);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,G.hold&&lack>.6?`rgba(90,0,0,${.6+lack*.3})`:`rgba(0,0,0,${.5+tight})`);cx.fillStyle=vg;cx.fillRect(0,0,W,H);
+  if(G.flash>0){cx.fillStyle=`rgba(200,0,0,${G.flash})`;cx.fillRect(0,0,W,H);G.flash=Math.max(0,G.flash-.02)}
+  if(G.dead){cx.fillStyle='rgba(0,0,0,.4)';cx.fillRect(0,0,W,H)}
+}
+function hud(){
+  const g=G;if(!g)return;
+  const m=Math.floor(g.T/g.N.len*180),hh=2+Math.floor(m/60),mm=m%60;$('#clock').textContent=`${hh}:${String(mm).padStart(2,'0')}`;
+  $('#o2 i').style.width=g.o2+'%';$('#o2').className=g.o2<30?'low':'';
+  pad.classList.toggle('gasp',g.gaspT>0);
+  $('#padT').textContent=g.gaspT>0?'헉… 헉…':g.hold?'숨 참는 중':'꾹 누르면 숨 참기';
+  const z=g.zs.find(z=>z.st==='check'&&z.t>=0);
+  $('#padS').textContent=z?'바로 앞이다. 절대 숨 쉬지 마.':g.zs.some(z=>z.st==='listen'&&z.t>=0&&z.d<.9)?'멈췄다… 듣고 있다':g.zs.some(z=>z.st==='come')?'다가온다':'놓으면 숨을 쉬어요 · 오래 참을수록 놓을 때 헐떡여요';
+}
+let last=performance.now();
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000)*(window.__ts??1);last=now;
+  if(run&&G&&!G.over){let n=Math.ceil(dt/.02);for(let i=0;i<n&&run;i++)step(dt/n);hud()}draw()}
+$('#start').onclick=()=>{A();$('#title').classList.remove('on');ni=0;startNight()};
+$('#bestLine').textContent=best?`최고 기록 ${best}일째 밤까지 버팀`:'';
+document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)setHold(false)});
+requestAnimationFrame(frame);
+window.__hush={get G(){return G},get ni(){return ni},set ni(v){ni=v},step,startNight,get run(){return run}};
+}
+</script>
+</body>
+</html>
