@@ -65,6 +65,13 @@
 - 레이아웃: Playwright chromium 390×640(필수)·390×844 스크린샷, `document.documentElement.scrollHeight`가 뷰포트 높이와 같은지.
 - 붐비는 방: index.html 사본에서 `$('#bRules').onclick=rules;` 앞에 `window.__t={G:()=>G,render,annPicker,attacks,ask}`를 노출해 학생 위치·좀비 수를 강제로 넣고, 선택 창 없음/이동(6지선다)/투표 시트를 띄운 상태 각각에서 `.seats` 밖으로 나간 말/칩, `.zone`·`.rh` 넘침, 보드가 시트 밑으로 들어가는지 확인(390×640·844).
 
+## 게임 프로토타입 3종 (2026-12-25, "내가 재밌을 게임 3개, 신나게")
+- `games/` 폴더, 각각 HTML 한 파일(외부 의존성은 Google Fonts뿐). 모음 화면 https://shinhyuk.github.io/Mall-of-Horor/games/
+- `games/door/` 출석 확인: 셔터 쪽문 앞 학생이 사람/좀비인지 판별(밤마다 단서 추가: 빨간 눈→목 물린 자국→학생증 사진→출석부→말 되풀이→노크 3번). 좌우 밀기/버튼, 콤보·도장. 아티팩트 https://claude.ai/artifact/6XLER8aNgjW8H7WuaMmC2Z (slug 2cb9dbad-862d-4204-b6fc-8cb405fb3e26)
+- `games/survivor/` 야자 서바이버: 5분 좀비 떼 생존(캔버스), 무기 7종·패시브 7종, 레벨 업 카드 일반/희귀/전설 순차 공개, 학생주임 좀비 보스 2회. 아티팩트 https://claude.ai/artifact/39Um73LVqUA1QixvKWiMTM (slug 116155df-ae54-4efa-ade8-8750396f6100)
+- `games/dice/` 주사위 바리케이드: 주사위 5개 족보로 좀비 체력 깎기, (기본+눈)×배수, 학용품 18종(희귀도), 매점, 8일×3웨이브, 보스 제약. 아티팩트 https://claude.ai/artifact/5sCcVnSCQaJwzjnAMyKRNu (slug 2766e638-0083-4217-8a65-695204d8b7e6)
+- 테스트: 각 파일이 `window.__door`/`__surv`/`__dice`를 노출, `window.__speed`(door·dice 대기 배율)·`__ts`(survivor 시간 배율)·`__bot`(survivor 이동)으로 자동 플레이.
+
 ## 다음 할 일 후보
 1. AI 성격 다양화(배신형·겁쟁이형·복수형 등).
 2. 밸런스 재조정(학교 방 특성 추가 후 무작위 자동 플레이 평균 5~6라운드, 시간 초과 기본값 플레이는 8~12라운드에 종료).
