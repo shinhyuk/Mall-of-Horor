@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>올인</title>
-<meta name="claude:search" content="실시간으로 몰려오는 좀비 앞에서 주사위를 굴려 판돈을 키우는 하이·로우 갬블 액션. 다시 굴릴 때마다 지난 합보다 높아야 하고(트리플·스트레이트는 무조건 통과), 성공할수록 배수가 1→1.5→2→3→4→6→8로 오른다. 낮으면 꽝, 판돈이 날아간다. 쏴 버튼으로 판돈×배수만큼 한꺼번에 쏜다. 웨이브를 넘기면 룰렛으로 보상.">
+<meta name="claude:search" content="실시간으로 몰려오는 좀비 앞에서 주사위를 굴려 판돈을 키우는 하이·로우 갬블 액션. 다시 굴릴 때마다 지난 합보다 높아야 하고(트리플·스트레이트는 무조건 통과), 성공할수록 배수가 1→1.5→2→3→4→6→8로 오른다. 낮으면 꽝, 판돈이 날아간다. 쏴 버튼으로 판돈×배수만큼 한꺼번에 쏜다. 웨이브를 넘기면 카드 3장 중 하나를 골라 강해진다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
@@ -48,6 +48,23 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 @keyframes cin{from{transform:translateY(10px);opacity:0}}
 .ex{max-width:340px;margin:8px auto;background:#1b120d;border:1px solid #3a2a1a;border-radius:12px;padding:8px 10px;font:700 13px/1.6 "Noto Sans KR";color:#e9e2d6;text-align:left}
 .ex .ok{color:#8fd16a}.ex .no{color:#ff5a3c}.ex .gd{color:#ffd24a}
+#pick{background:#0a0708e8}
+#pick h3{font-size:30px;margin:0;color:#8fd16a}
+#pick p{margin:4px 0 12px}
+#pick .hp{font-size:12px;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:420px}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px 12px;min-height:200px;border-radius:14px;background:linear-gradient(#2a1d14,#160f0b);border:2px solid var(--c);box-shadow:0 6px 0 #000,0 0 16px color-mix(in srgb,var(--c) 30%,transparent);animation:deal .45s cubic-bezier(.3,1.5,.6,1) backwards}
+.card em{font:900 11px "Noto Sans KR";font-style:normal;color:#111;background:var(--c);padding:1px 8px;border-radius:8px}
+.card i{font-style:normal;font-size:34px;line-height:1.2;margin-top:4px}
+.card b{font-size:18px;line-height:1.15;color:var(--c)}
+.card span{font-size:12px;line-height:1.35;color:#d8cfc2}
+.card.r3{background:linear-gradient(#3a3020,#1a140b);animation:deal .45s cubic-bezier(.3,1.5,.6,1) backwards,leg 1.2s ease-in-out infinite}
+@keyframes leg{50%{box-shadow:0 6px 0 #000,0 0 30px #fff}}
+@keyframes deal{from{transform:translateY(60px) rotateY(90deg);opacity:0}}
+.card:active{transform:scale(.96)}
+.card.got{transform:scale(1.08) translateY(-10px);transition:transform .3s}
+.card.gone{opacity:.15;transform:scale(.9);transition:all .3s}
+@media(max-height:700px){.card{min-height:170px;padding:8px 5px}.card i{font-size:28px}}
 @media(max-height:700px){#bar button{height:70px;font-size:26px}.ov h1{font-size:60px}.rules li{padding:3px 0}}
 </style>
 </head>
@@ -63,16 +80,17 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
     <p>야자실 바리케이드 앞. 총알 대신 주사위. 좀비는 기다려 주지 않는다.</p>
     <ul class="rules">
       <li><b>굴려!</b> → 주사위 합이 판돈에 쌓인다.</li>
-      <li>또 굴리면 <b>방금 합보다 커야</b> 통과. 통과할 때마다 <b>배수 한 칸 ↑</b></li>
-      <li>같거나 작으면 <b style="color:#ff3b30">꽝</b> — 판돈이 날아간다.</li>
+      <li>또 굴리면 <b>방금 합 이상</b>이면 통과(같아도 OK). 통과할 때마다 <b>배수 한 칸 ↑</b></li>
+      <li>작으면 <b style="color:#ff3b30">꽝</b> — 판돈이 날아간다.</li>
       <li><b>쏴!</b> = 판돈 × 배수 만큼 좀비에게 피해.</li>
     </ul>
-    <div class="ex">예) 굴림 <span class="gd">11</span> → <span class="ok">14 (11보다 큼, ×1.5)</span> → <span class="ok">16 (×2)</span><br>→ 쏴! (11+14+16) × 2 = <span class="gd">82 피해</span><br>→ 욕심내서 또 굴렸는데 <span class="no">12 (16보다 작음) 꽝!</span></div>
-    <div class="ladder"><span>×1</span><span>×1.5</span><span>×2</span><span>×3</span><span>×4</span><span>×6</span><span>×8</span><span>×12</span></div>
+    <div class="ex">예) 굴림 <span class="gd">11</span> → <span class="ok">11 (같아도 통과, ×2)</span> → <span class="ok">16 (×3)</span><br>→ 쏴! (11+11+16) × 3 = <span class="gd">114 피해</span><br>→ 욕심내서 또 굴렸는데 <span class="no">12 (16보다 작음) 꽝!</span></div>
+    <div class="ladder"><span>×1</span><span>×2</span><span>×3</span><span>×4</span><span>×6</span><span>×8</span><span>×12</span><span>×16</span></div>
     <p style="font-size:13px;margin-top:2px">같은 눈 3개(트리플)·연속 숫자(1-2-3 등)는 작아도 <b style="color:#ffd24a">무조건 통과</b></p>
     <button class="btn big" id="start">한 판 하자</button>
     <p id="bestLine" style="font-size:12px"></p>
   </div>
+  <div id="pick" class="ov"></div>
   <div id="coach"></div>
   <div id="over" class="ov"></div>
 </div>
@@ -80,8 +98,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 {
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=n=>Math.floor(Math.random()*n),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[ri(a.length)];
-const LADDER=[1,1.5,2,3,4,6,8,12];
-const ROLLT=.34,RELOAD=.8;
+const LADDER=[1,2,3,4,6,8,12,16];
+const ROLLT=.34,RELOAD=1;
 let best=0;try{best=+localStorage.getItem('allin-best')||0}catch(e){}
 
 /* ---------- 소리 ---------- */
@@ -113,19 +131,21 @@ const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 /* ---------- 상태 ---------- */
 let G=null;
 const UP=[
-  {id:'die',n:'주사위 +1',d:'4개째 주사위(스트레이트는 네 눈 연속부터 통과)',w:2,col:'#ffd24a',ok:()=>G.nd<4},
-  {id:'gold',n:'금 주사위',d:'주사위 하나의 눈이 모두 +1',w:3,col:'#ffb84a'},
-  {id:'ins',n:'보험',d:'다음 꽝 한 번 무효',w:4,col:'#7fd3ff'},
-  {id:'start',n:'시작 배수 +½',d:'배수 사다리가 반 칸 높게 시작',w:3,col:'#ff7ab0'},
-  {id:'fix',n:'바리케이드 수리',d:'체력 +45',w:4,col:'#8fd16a'},
-  {id:'pair',n:'페어 강화',d:'페어 보너스 ×1.5 → ×2.2',w:3,col:'#c59bff',ok:()=>G.pairF<2},
-  {id:'pairsafe',n:'페어도 통과',d:'페어도 무조건 통과(전설)',w:1,col:'#ffffff',ok:()=>!G.pairSafe},
-  {id:'none',n:'꽝',d:'아무것도 없다',w:3,col:'#555'},
+  {id:'die',n:'주사위 +1',d:'4개째 주사위. 합이 커지고 족보가 잘 나온다(스트레이트는 네 눈 연속부터 통과)',w:2,r:'희귀',col:'#ffd24a',ic:'🎲',ok:()=>G.nd<4},
+  {id:'gold',n:'금 주사위',d:'주사위 하나의 눈이 모두 +1',w:3,r:'일반',col:'#ffb84a',ic:'✨',ok:()=>G.gold<G.nd},
+  {id:'ins',n:'보험',d:'다음 꽝 한 번을 무효로',w:4,r:'일반',col:'#7fd3ff',ic:'🛡'},
+  {id:'start',n:'시작 배수 +½',d:'배수 사다리가 반 칸 높게 시작',w:3,r:'희귀',col:'#ff7ab0',ic:'⏫'},
+  {id:'fix',n:'바리케이드 수리',d:'체력 +50',w:4,r:'일반',col:'#8fd16a',ic:'🔨'},
+  {id:'pair',n:'페어 강화',d:'페어 보너스 ×1.5 → ×2.2',w:3,r:'일반',col:'#c59bff',ic:'👯',ok:()=>G.pairF<2},
+  {id:'pairsafe',n:'페어도 통과',d:'같은 눈 2개면 작아도 무조건 통과',w:1,r:'전설',col:'#ffffff',ic:'👑',ok:()=>!G.pairSafe},
+  {id:'ammo',n:'대용량 탄창',d:'쏠 때 피해 +25%',w:3,r:'일반',col:'#ff8a3c',ic:'💥'},
+  {id:'slow',n:'바닥에 왁스',d:'좀비 이동 속도 −15%',w:3,r:'일반',col:'#9fd8ff',ic:'🧴',ok:()=>G.slowM>.6},
+  {id:'quick',n:'빠른 장전',d:'쏜 뒤 장전 시간 −30%',w:2,r:'희귀',col:'#ffe27a',ic:'⚡',ok:()=>G.reloadM>.6},
 ];
 function newGame(){
-  G={t:0,wave:0,hp:100,maxhp:100,score:0,kills:0,nd:3,gold:0,ins:0,startM:0,pairF:1.5,pairSafe:false,
+  G={t:0,wave:0,hp:130,maxhp:130,score:0,kills:0,nd:3,gold:0,ins:0,startM:0,pairF:1.5,pairSafe:false,dmgM:1,slowM:1,reloadM:1,pickT:0,
      pot:0,reload:0,verdict:null,mpop:0,tut:0,streak:0,last:0,dice:[],rolling:0,res:null,zs:[],spawn:[],spT:0,parts:[],texts:[],tracers:[],shake:0,flash:0,flashC:'#fff',stop:0,slow:0,
-     combo:0,comboT:0,state:'play',wheel:null,bannerT:0,banner:null,maxDmg:0,busts:0,jackpots:0,crack:0};
+     combo:0,comboT:0,state:'play',cards:null,bannerT:0,banner:null,maxDmg:0,busts:0,jackpots:0,crack:0};
   G.dice=Array.from({length:G.nd},()=>mkDie());
   if(!tutDone&&!window.__bot){G.tut=1;setTimeout(()=>G&&G.tut===1&&coach(`<b>굴려!</b>를 눌러 보세요.<br>주사위 합이 <b>판돈</b>이 돼요.<small>연습하는 동안 좀비는 멈춰 있어요.</small>`,'l'),700)}else coach(null);
   nextWave();upd();
@@ -134,10 +154,10 @@ function mkDie(){return{v:ri(6)+1,x:0,y:0,rot:0,sc:1,land:0,col:0}}
 let tutDone=false;try{tutDone=!!localStorage.getItem('allin-tut')}catch(e){}
 function coach(html,side){const c=$('#coach');$('#roll').classList.toggle('point',!!html&&side==='l');$('#fire').classList.toggle('point',!!html&&side==='r');if(!html){c.classList.remove('on');return}c.innerHTML=html+`<small>${side==='r'?'▼ 오른쪽 쏴! 버튼':'▼ 왼쪽 굴려! 버튼'}</small>`;c.style.top='52px';c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}
 function tutEvent(ev,d){if(!G||!G.tut)return;
-  if(G.tut===1&&ev==='pass'){G.tut=2;coach(`주사위 합 <b>${d.s}</b>점 → 판돈 <b>+${d.g}</b>.<br>한 번 더 굴려서 <b>${d.s}보다 크게</b> 나오면 통과 — 배수가 <b>×1.5</b>로 올라요.<small>같거나 작으면 꽝! 그래도 지금은 연습이에요.</small>`,'l')}
+  if(G.tut===1&&ev==='pass'){G.tut=2;coach(`주사위 합 <b>${d.s}</b>점 → 판돈 <b>+${d.g}</b>.<br>한 번 더 굴려서 <b>${d.s} 이상</b>(같아도 OK) 나오면 통과 — 배수가 <b>×2</b>로 올라요.<small>작으면 꽝! 그래도 지금은 연습이에요.</small>`,'l')}
   else if(G.tut===2&&ev==='pass'){G.tut=3;coach(`통과! 이제 <b>쏴!</b>를 누르면<br>판돈 <b>${Math.round(G.pot)} × ${mult()}</b> = <b>${Math.round(G.pot*mult())}</b> 피해예요.<small>더 굴려서 배수를 키울 수도 있어요(대신 위험).</small>`,'r')}
-  else if(G.tut===3&&ev==='pass'){coach(`또 통과! 배수 <b>×${mult()}</b>. 욕심은 여기까지 — <b>쏴!</b><small>다음 목표는 ${d.s}보다 크게. 점점 어려워져요.</small>`,'r')}
-  else if(ev==='bust'&&G.tut<4){G.tut=1;coach(`<b>꽝!</b> ${d.s}은(는) ${d.prev}보다 크지 않아서 판돈이 날아갔어요.<br>다시 <b>굴려!</b>부터 — 첫 굴림은 항상 안전해요.`,'l')}
+  else if(G.tut===3&&ev==='pass'){coach(`또 통과! 배수 <b>×${mult()}</b>. 욕심은 여기까지 — <b>쏴!</b><small>다음 목표는 ${d.s} 이상. 점점 어려워져요.</small>`,'r')}
+  else if(ev==='bust'&&G.tut<4){G.tut=1;coach(`<b>꽝!</b> ${d.s}은(는) ${d.prev}보다 작아서 판돈이 날아갔어요.<br>다시 <b>굴려!</b>부터 — 첫 굴림은 항상 안전해요.`,'l')}
   else if(ev==='fire'&&G.tut>=2){G.tut=4;coach(`좋아요! 이게 전부예요.<br>통과할수록 <b>×2, ×3, ×4…</b> 커지지만 꽝 위험도 커져요. 버튼에 <b>성공 확률</b>이 떠요.<small>같은 눈 3개·연속 숫자는 작아도 무조건 통과!</small>`,'r');setTimeout(()=>{if(G&&G.tut===4){G.tut=0;coach(null);try{localStorage.setItem('allin-tut','1')}catch(e){}tutDone=true}},6500)}}
 function nextWave(){
   G.wave++;const w=G.wave;const list=[];const n=5+w*2;
@@ -146,7 +166,7 @@ function nextWave(){
   G.spawn=list;G.spT=1.2;G.spI=Math.max(.45,1.5-w*.08);
   banner(`${w}번째 웨이브`,w%5===0?'학생주임이 온다':'몰려온다','#ff5a3c',1.4);SFX.wave();
 }
-const ZT={n:{hp:w=>12+w*6,sp:w=>.06+w*.005,r:.055,dmg:7,col:'#6f8a5c',sc:10},r:{hp:w=>7+w*3,sp:w=>.13+w*.006,r:.045,dmg:5,col:'#9aa86a',sc:15},f:{hp:w=>55+w*16,sp:w=>.045+w*.002,r:.085,dmg:14,col:'#56704a',sc:30},b:{hp:w=>260+w*45,sp:w=>.035,r:.12,dmg:30,col:'#4a5d6e',sc:150}};
+const ZT={n:{hp:w=>10+w*5,sp:w=>.055+w*.0045,r:.055,dmg:7,col:'#6f8a5c',sc:10},r:{hp:w=>7+w*3,sp:w=>.13+w*.006,r:.045,dmg:5,col:'#9aa86a',sc:15},f:{hp:w=>45+w*13,sp:w=>.045+w*.002,r:.085,dmg:14,col:'#56704a',sc:30},b:{hp:w=>220+w*38,sp:w=>.035,r:.12,dmg:30,col:'#4a5d6e',sc:150}};
 function spawnZ(k){const t=ZT[k],w=G.wave;G.zs.push({k,x:rnd(.1,.9),y:-.08,hp:t.hp(w),max:t.hp(w),sp:t.sp(w)*rnd(.85,1.15),r:t.r,dmg:t.dmg,col:t.col,sc:t.sc,ph:rnd(0,9),hitT:0,atk:0,wob:rnd(.3,1)})}
 
 /* ---------- 주사위 판정 ---------- */
@@ -167,7 +187,7 @@ function judge(vals){
 const KN={TRIPLE:'트리플',JACKPOT:'잭팟 666',QUAD:'포카드',STRAIGHT:'연속 숫자','BIG STRAIGHT':'연속 4',PAIR:'페어'};
 function odds(){ // 다음 굴림이 통과할 확률
   if(!G.last)return 1;const n=G.nd;let ok=0,tot=0;const v=Array(n).fill(0);
-  const rec=i=>{if(i===n){tot++;const j=judge(v);if(j.safe||j.sum>G.last)ok++;return}for(const f of faces(i)){v[i]=f;rec(i+1)}};rec(0);return ok/tot}
+  const rec=i=>{if(i===n){tot++;const j=judge(v);if(j.safe||j.sum>=G.last)ok++;return}for(const f of faces(i)){v[i]=f;rec(i+1)}};rec(0);return ok/tot}
 let oddsCache=1;
 
 /* ---------- 행동 ---------- */
@@ -177,16 +197,16 @@ function roll(){
   G.rolling=ROLLT;G.res=null;SFX.rattle();upd();
 }
 function resolve(){
-  let vals;for(let k=0;k<200;k++){vals=G.dice.map((d,i)=>pick(faces(i)));if(!G.tut)break;const jj=judge(vals);if(G.tut===1&&jj.sum>=7&&jj.sum<=11&&!jj.tag)break;if(G.tut===2&&jj.sum>G.last&&jj.sum<=G.last+5&&jj.tag!=='TRIPLE'&&jj.tag!=='JACKPOT')break;if(G.tut>=3)break}
+  let vals;for(let k=0;k<200;k++){vals=G.dice.map((d,i)=>pick(faces(i)));if(!G.tut)break;const jj=judge(vals);if(G.tut===1&&jj.sum>=7&&jj.sum<=11&&!jj.tag)break;if(G.tut===2&&jj.sum>=G.last&&jj.sum<=G.last+5&&jj.tag!=='TRIPLE'&&jj.tag!=='JACKPOT')break;if(G.tut>=3)break}
   G.dice.forEach((d,i)=>{d.v=vals[i];d.land=1});
   SFX.land();G.shake=Math.max(G.shake,3);
   const j=judge(vals);G.res=j;const prev=G.last;
-  const pass=j.safe||j.sum>G.last||!G.last;
+  const pass=j.safe||j.sum>=G.last||!G.last;
   const mBefore=mult();
   if(!pass){
-    if(G.ins>0){G.ins--;SFX.save();float(.5,.62,'보험 발동!','#7fd3ff',34);G.res.saved=true;G.last=j.sum;G.verdict={t:`${j.sum} ≤ ${prev} … 보험으로 살았다`,c:'#7fd3ff'};return after()}
+    if(G.ins>0){G.ins--;SFX.save();float(.5,.62,'보험 발동!','#7fd3ff',34);G.res.saved=true;G.last=j.sum;G.verdict={t:`${j.sum} < ${prev} … 보험으로 살았다`,c:'#7fd3ff'};return after()}
     // 꽝
-    G.busts++;const lost=G.pot;G.verdict={t:`${j.sum} ≤ ${prev}  꽝!`,c:'#ff3b30',big:1};tutEvent('bust',{s:j.sum,prev});G.pot=0;G.streak=0;G.last=0;
+    G.busts++;const lost=G.pot;G.verdict={t:`${j.sum} < ${prev}  꽝!`,c:'#ff3b30',big:1};tutEvent('bust',{s:j.sum,prev});G.pot=0;G.streak=0;G.last=0;
     SFX.bust();buzz([60,40,120]);G.shake=16;G.flash=.55;G.flashC='#ff1a10';G.crack=1;G.stop=.12;
     float(.5,.6,'꽝!','#ff3b30',72);if(lost)float(.5,.71,`판돈 ${Math.round(lost)} 날아감`,'#ff8a7a',20);
     for(const z of G.zs)z.y+=.04; // 좀비가 덮친다
@@ -195,7 +215,7 @@ function resolve(){
   const gain=j.sum*j.f;G.pot+=gain;G.streak++;G.last=j.sum;
   const k=G.streak;SFX.up(k+(j.tag?2:0));
   const gtxt=j.tag?`${j.sum}×${j.f}=+${Math.round(gain)}`:`+${j.sum}`;
-  G.verdict=!prev?{t:`첫 굴림  판돈 ${gtxt}`,c:'#f3f0e6'}:(j.sum>prev?{t:`${j.sum} > ${prev} 통과!  판돈 ${gtxt}`,c:'#8fd16a'}:{t:`${j.name}! 작아도 통과  판돈 ${gtxt}`,c:'#ffd24a'});
+  G.verdict=!prev?{t:`첫 굴림  판돈 ${gtxt}`,c:'#f3f0e6'}:(j.sum>=prev?{t:`${j.sum} ≥ ${prev} 통과!  판돈 ${gtxt}`,c:'#8fd16a'}:{t:`${j.name}! 작아도 통과  판돈 ${gtxt}`,c:'#ffd24a'});
   if(prev&&mult()!==mBefore){G.mpop=1;float(.5,.5,`배수 ×${mBefore} → ×${mult()}`,'#ff8a3c',34)}
   tutEvent('pass',{s:j.sum,prev,g:Math.round(gain)});
   if(j.tag==='JACKPOT'){G.jackpots++;SFX.jackpot();buzz([30,30,30,30,200]);G.slow=.9;G.flash=.7;G.flashC='#ffd24a';G.shake=12;banner('JACKPOT','6·6·6 — 이번 합 ×10','#ffd24a',1.3);for(let i=0;i<90;i++)coin()}
@@ -208,8 +228,8 @@ function after(){oddsCache=odds();upd()}
 function mult(){return G.streak?LADDER[Math.min(LADDER.length-1,G.streak-1)]+G.startM:1}
 function fire(){
   if(!G||G.state!=='play'||G.rolling>0||!G.pot)return;A();
-  let dmg=Math.round(G.pot*mult());G.maxDmg=Math.max(G.maxDmg,dmg);
-  const total=dmg;G.verdict={t:`${Math.round(G.pot)} × ${mult()} = ${total} 발사!`,c:'#ffd24a'};G.pot=0;G.reload=RELOAD;tutEvent('fire');G.streak=0;G.last=0;G.res=null;
+  let dmg=Math.round(G.pot*mult()*G.dmgM);G.maxDmg=Math.max(G.maxDmg,dmg);
+  const total=dmg;G.verdict={t:`${Math.round(G.pot)} × ${mult()} = ${total} 발사!`,c:'#ffd24a'};G.pot=0;G.reload=RELOAD*G.reloadM;tutEvent('fire');G.streak=0;G.last=0;G.res=null;
   const big=total>=150;SFX.shot(big?1.4:1);if(big)SFX.boom();buzz(big?[40,20,80]:20);
   G.shake=Math.min(22,5+total/25);G.flash=Math.min(.5,.1+total/600);G.flashC='#fff6d0';
   float(.5,.55,`${total}`,big?'#ffd24a':'#fff',Math.min(80,30+total/8));
@@ -226,19 +246,20 @@ function kill(z){G.kills++;G.combo++;G.comboT=2.2;const sc=Math.round(z.sc*(1+G.
   for(let i=0;i<18+z.r*150;i++)part(z.x,z.y,rnd(-1,1)*.8,rnd(-1,1)*.8,pick(['#7e9a6c','#5a0d0a','#8a1a12','#3d4a36']),rnd(2,6),rnd(.4,.9),1);
   if(z.k==='b'){SFX.boom();G.flash=.6;G.flashC='#fff';for(let i=0;i<60;i++)coin()}}
 
-/* ---------- 룰렛 ---------- */
-function openWheel(){
-  G.state='wheel';const pool=UP.filter(u=>!u.ok||u.ok());const segs=[];
-  for(let i=0;i<8;i++){segs.push(pick(pool.flatMap(u=>Array(u.w).fill(u))))}
-  if(!segs.some(s=>s.id==='none'))segs[ri(8)]=UP.find(u=>u.id==='none');
-  G.wheel={segs,a:rnd(0,6.28),v:14,stopping:false,done:false,t:0,lastSeg:-1};
-  banner('웨이브 클리어!','룰렛을 멈춰라','#8fd16a',1.2);upd()}
-function stopWheel(){const W=G.wheel;if(!W||W.stopping)return;W.stopping=true;A()}
-function wheelDone(){const W=G.wheel,n=W.segs.length,seg=Math.floor((((-W.a-Math.PI/2)%(Math.PI*2)+Math.PI*4)%(Math.PI*2))/(Math.PI*2/n));const u=W.segs[(seg+n)%n];W.done=true;W.got=u;
-  if(u.id==='die'){G.nd=Math.min(5,G.nd+1)}else if(u.id==='gold'){G.gold=Math.min(G.nd,G.gold+1)}else if(u.id==='ins')G.ins++;else if(u.id==='start')G.startM+=.5;else if(u.id==='fix')G.hp=Math.min(G.maxhp,G.hp+45);else if(u.id==='pair')G.pairF=2.2;else if(u.id==='pairsafe')G.pairSafe=true;
-  if(u.id==='none'){SFX.bust();G.shake=6;banner('꽝','다음엔…','#888',1)}else{SFX.big();for(let i=0;i<40;i++)coin();banner(u.n,u.d,u.col,1.4)}
-  W.endT=1.5}
-
+/* ---------- 카드 보상 ---------- */
+function openPick(){
+  G.state='pick';G.pickT=0;let pool=UP.filter(u=>!u.ok||u.ok());const ch=[];
+  for(let k=0;k<3&&pool.length;k++){const bag=pool.flatMap(u=>Array(u.w).fill(u));const u=pick(bag);ch.push(u);pool=pool.filter(x=>x!==u)}
+  G.cards=ch;SFX.wave();
+  const el=$('#pick');el.innerHTML=`<h3 class="big">${G.wave}번째 웨이브 클리어!</h3><p>카드 한 장을 고르세요</p><div class="cards">${ch.map((u,i)=>`<button class="card r${u.r==='전설'?3:u.r==='희귀'?2:1}" data-i="${i}" style="--c:${u.col};animation-delay:${i*.12}s"><em>${u.r}</em><i>${u.ic}</i><b class="big">${u.n}</b><span>${u.d}</span></button>`).join('')}</div><p class="hp">바리케이드 ${Math.ceil(G.hp)}/${G.maxhp} · 다음 웨이브 전에 +10</p>`;
+  el.classList.add('on');el.querySelectorAll('.card').forEach(b=>b.onclick=()=>choose(+b.dataset.i));upd()}
+function choose(i){
+  if(!G||G.state!=='pick')return;const u=G.cards[i];A();
+  if(u.id==='die')G.nd=Math.min(4,G.nd+1);else if(u.id==='gold')G.gold=Math.min(G.nd,G.gold+1);else if(u.id==='ins')G.ins++;else if(u.id==='start')G.startM+=.5;else if(u.id==='fix')G.hp=Math.min(G.maxhp,G.hp+50);else if(u.id==='pair')G.pairF=2.2;else if(u.id==='pairsafe')G.pairSafe=true;else if(u.id==='ammo')G.dmgM+=.25;else if(u.id==='slow')G.slowM*=.85;else if(u.id==='quick')G.reloadM*=.7;
+  SFX.big();for(let k=0;k<40;k++)coin();
+  const el=$('#pick');el.querySelectorAll('.card').forEach((b,k)=>b.classList.add(k===i?'got':'gone'));
+  G.state='picked';G.picked=u;G.pickT=window.__bot?0:.65}
+function pickDone(){const u=G.picked;$('#pick').classList.remove('on');G.state='play';G.hp=Math.min(G.maxhp,G.hp+10);banner(u.n,u.d,u.col,1.2);nextWave();after()}
 /* ---------- 효과 ---------- */
 function part(x,y,vx,vy,col,s,life,g=2){G.parts.push({x,y,vx,vy,col,s,life,max:life,g})}
 function coin(){part(rnd(.1,.9),-.02,rnd(-.2,.2),rnd(0,.5),pick(['#ffd24a','#ffe98a','#e0a820']),rnd(3,6),rnd(1,1.8),1.4)}
@@ -254,7 +275,8 @@ function step(dt){
   G.shake=Math.max(0,G.shake-dt*45);G.flash=Math.max(0,G.flash-dt*2.2);G.crack=Math.max(0,G.crack-dt*1.2);
   if(G.banner){G.banner.t+=dt;if(G.banner.t>G.banner.dur)G.banner=null}
   for(const d of G.dice){d.land=Math.max(0,d.land-dt*4)}
-  if(G.state==='wheel'){const W=G.wheel;W.t+=dt;if(window.__bot&&W.t>.6)stopWheel();if(W.done){W.endT-=dt;if(W.endT<=0){G.state='play';G.wheel=null;G.hp=Math.min(G.maxhp,G.hp+10);nextWave();after();return}}if(W.stopping&&!W.done){W.v*=Math.pow(.32,dt);if(W.v<.25){W.v=0;wheelDone()}}W.a+=W.v*dt;const n=W.segs.length,seg=Math.floor(((W.a%(6.283))+6.283)%6.283/(6.283/n));if(seg!==W.lastSeg){W.lastSeg=seg;if(W.v>0)SFX.tick()}return}
+  if(G.state==='pick'){G.pickT+=dt;if(window.__bot&&G.pickT>.3)choose(0);return}
+  if(G.state==='picked'){G.pickT-=dt;if(G.pickT<=0)pickDone();return}
   if(G.state!=='play')return;
   if(G.stop>0){G.stop-=dt;return}
   let wdt=dt;if(G.slow>0){G.slow-=dt;wdt*=.25}
@@ -268,12 +290,12 @@ function step(dt){
   // 좀비
   const BY=.94;let near=0;
   for(const z of G.zs){z.ph+=wdt*6;z.hitT=Math.max(0,z.hitT-wdt);
-    if(z.y<BY-z.r*.6){z.y+=z.sp*wdt;z.x+=Math.sin(z.ph*.5)*.01*wdt*z.wob}
+    if(z.y<BY-z.r*.6){z.y+=z.sp*G.slowM*wdt;z.x+=Math.sin(z.ph*.5)*.01*wdt*z.wob}
     else{z.atk-=wdt;if(z.atk<=0){z.atk=1;G.hp-=z.dmg;SFX.hit();G.shake=Math.max(G.shake,6);G.flash=Math.max(G.flash,.2);G.flashC='#ff1a10';buzz(30);float(z.x,BY-.04,`-${z.dmg}`,'#ff3b30',20);for(let i=0;i<8;i++)part(z.x,BY,rnd(-.4,.4),rnd(-.8,-.2),'#8a6a4a',rnd(2,4),.5)}}
     near=Math.max(near,z.y)}
   G.near=near;
   if(G.hp<=0){G.hp=0;return gameOver()}
-  if(!G.spawn.length&&!G.zs.length&&G.rolling<=0){G.pot&&(G.score+=Math.round(G.pot));openWheel()}
+  if(!G.spawn.length&&!G.zs.length&&G.rolling<=0){G.pot&&(G.score+=Math.round(G.pot));G.pot=0;G.streak=0;G.last=0;G.res=null;G.verdict=null;openPick()}
 }
 function gameOver(){
   G.state='over';SFX.bust();G.shake=20;G.flash=.8;G.flashC='#ff1a10';buzz([100,50,300]);
@@ -329,7 +351,6 @@ function draw(){
   if(G.slow>0){cx.fillStyle='rgba(255,210,74,.08)';cx.fillRect(0,0,W,H)}
   // 배너
   if(G.banner){const b=G.banner,k=b.t/b.dur,sc=k<.15?.4+k/.15*.7:k>.8?1.1-(k-.8)*2:1.1-(k-.15)*.15;cx.save();cx.translate(W/2,FH*.36);cx.scale(sc,sc);cx.globalAlpha=k>.8?1-(k-.8)/.2:1;cx.fillStyle='#000c';cx.fillRect(-W*.48,-46,W*.96,b.b?84:60);cx.font='46px "Black Han Sans"';cx.textAlign='center';cx.fillStyle=b.col;cx.fillText(b.a,0,4);if(b.b){cx.font='700 15px "Noto Sans KR"';cx.fillStyle='#e9e2d6';cx.fillText(b.b,0,28)}cx.restore();cx.globalAlpha=1}
-  if(G.state==='wheel')drawWheel();
 }
 function drawZ(z){
   const x=z.x*W,y=z.y*FH,r=z.r*W*(.7+.5*z.y),bob=Math.sin(z.ph)*r*.08;
@@ -367,7 +388,7 @@ function drawTray(TY){
   else{cx.font='700 13px "Noto Sans KR"';cx.fillStyle='#6f8f76';cx.fillText('판돈 0 — 첫 굴림은 꽝이 없어요',W/2,y-6)}
   // 다음 목표
   if(G.last&&!G.rolling){y+=th>200?26:20;const p=oddsCache,nm=LADDER[Math.min(LADDER.length-1,G.streak)]+G.startM;cx.font='900 13px "Noto Sans KR"';cx.fillStyle=p>.6?'#8fd16a':p>.35?'#ffd24a':'#ff5a3c';
-    cx.fillText(`다음 목표: ${G.last}보다 크게 → 배수 ×${nm}  (성공 ${Math.round(p*100)}%)`,W/2,y)}
+    cx.fillText(`다음 목표: ${G.last} 이상 → 배수 ×${nm}  (성공 ${Math.round(p*100)}%)`,W/2,y)}
   // 배수 사다리
   const lx=46,lw=(W-lx-12)/LADDER.length;cx.font='900 11px "Noto Sans KR"';cx.textAlign='left';cx.fillStyle='#9fbfa6';cx.fillText('배수',12,H-10);cx.textAlign='center';
   LADDER.forEach((v,i)=>{const cur=Math.min(LADDER.length-1,Math.max(0,G.streak-1)),on=G.pot&&i===cur,done=G.pot&&i<cur,next=G.pot&&i===cur+1;cx.fillStyle=on?'#ffd24a':done?'#6b4a20':'#1a2a1e';cx.fillRect(lx+i*lw+1,H-22,lw-2,16);
@@ -382,34 +403,23 @@ function die(v,s,gold,res){
   cx.fillStyle=v===1&&!gold?'#d81e10':'#1d1716';for(const[a,b]of P[clamp(pv,1,6)]||[]){cx.beginPath();cx.arc(a*s*.27,b*s*.27,s*.085,0,7);cx.fill()}
   if(gold){cx.font=`${s*.28}px "Black Han Sans"`;cx.fillStyle='#7a4a00';cx.textAlign='center';cx.fillText('+1',s*.3,-s*.22)}
 }
-function drawWheel(){
-  const Wh=G.wheel,R=Math.min(W,H)*.36,cxp=W/2,cyp=H*.46;cx.fillStyle='#000c';cx.fillRect(0,0,W,H);
-  const n=Wh.segs.length;for(let i=0;i<n;i++){const a0=Wh.a+i*6.283/n,a1=a0+6.283/n,u=Wh.segs[i];cx.fillStyle=i%2?'#2a1a12':'#3a2418';cx.beginPath();cx.moveTo(cxp,cyp);cx.arc(cxp,cyp,R,a0,a1);cx.closePath();cx.fill();cx.strokeStyle='#ffd24a55';cx.lineWidth=2;cx.stroke();
-    cx.save();cx.translate(cxp,cyp);cx.rotate((a0+a1)/2);cx.textAlign='right';cx.font=`${Math.max(12,R*.12)}px "Black Han Sans"`;cx.fillStyle=u.col;cx.fillText(u.n,R-10,6);cx.restore()}
-  cx.strokeStyle='#ffd24a';cx.lineWidth=6;cx.beginPath();cx.arc(cxp,cyp,R,0,7);cx.stroke();
-  for(let i=0;i<24;i++){const a=i*6.283/24+G.t*2;cx.fillStyle=(i+Math.floor(G.t*8))%2?'#fff':'#ffd24a';cx.beginPath();cx.arc(cxp+Math.cos(a)*(R+10),cyp+Math.sin(a)*(R+10),3,0,7);cx.fill()}
-  cx.fillStyle='#ff3b30';cx.beginPath();cx.moveTo(cxp,cyp-R+18);cx.lineTo(cxp-14,cyp-R-16);cx.lineTo(cxp+14,cyp-R-16);cx.fill();
-  cx.fillStyle='#1a0f0a';cx.beginPath();cx.arc(cxp,cyp,R*.2,0,7);cx.fill();cx.font='18px "Black Han Sans"';cx.textAlign='center';cx.fillStyle='#ffd24a';cx.fillText(Wh.done?'!':'룰렛',cxp,cyp+6);
-  cx.font='700 14px "Noto Sans KR"';cx.fillStyle='#e9e2d6';cx.fillText(Wh.done?`${Wh.got.n} — ${Wh.got.d}`:Wh.stopping?'멈추는 중…':'아래 버튼이나 화면을 눌러 멈춰!',W/2,cyp+R+44);
-}
 function upd(){
   if(!G)return;const r=$('#roll'),f=$('#fire');
-  if(G.state==='wheel'){r.innerHTML=`멈춰!<small>룰렛</small>`;f.disabled=true;f.innerHTML='쏴!<small>…</small>';r.classList.remove('hot');return}
+  if(G.state==='pick'||G.state==='picked'){r.innerHTML=`카드 선택<small>위에서 한 장</small>`;f.disabled=true;f.innerHTML='쏴!<small>…</small>';r.classList.remove('hot');return}
   if(G.reload>0){r.innerHTML=`장전 중<small>철컥…</small>`;r.style.opacity=.55}else r.style.opacity=1;
-  const p=G.last?oddsCache:1,nm=LADDER[Math.min(LADDER.length-1,G.streak)]+G.startM;if(!(G.reload>0))r.innerHTML=`${G.last?'더 높게!':'굴려!'}<small>${G.last?`${G.last}보다 크면 ×${nm} · ${Math.round(p*100)}%`:'첫 굴림은 안전'}</small>`;r.classList.toggle('hot',G.streak>=3);
-  const dmg=Math.round(G.pot*mult());f.disabled=!G.pot||G.rolling>0;f.innerHTML=`쏴! ${G.pot?dmg:''}<small>${G.pot?`${Math.round(G.pot)} × ${mult()}`:'판돈 없음'}</small>`;f.classList.toggle('ready',dmg>=60);
+  const p=G.last?oddsCache:1,nm=LADDER[Math.min(LADDER.length-1,G.streak)]+G.startM;if(!(G.reload>0))r.innerHTML=`${G.last?'더 높게!':'굴려!'}<small>${G.last?`${G.last} 이상이면 ×${nm} · ${Math.round(p*100)}%`:'첫 굴림은 안전'}</small>`;r.classList.toggle('hot',G.streak>=3);
+  const dmg=Math.round(G.pot*mult()*G.dmgM);f.disabled=!G.pot||G.rolling>0;f.innerHTML=`쏴! ${G.pot?dmg:''}<small>${G.pot?`${Math.round(G.pot)} × ${mult()}`:'판돈 없음'}</small>`;f.classList.toggle('ready',dmg>=60);
 }
-$('#roll').addEventListener('pointerdown',e=>{e.preventDefault();if(G&&G.state==='wheel')stopWheel();else roll()});
+$('#roll').addEventListener('pointerdown',e=>{e.preventDefault();roll()});
 $('#fire').addEventListener('pointerdown',e=>{e.preventDefault();fire()});
-cv.addEventListener('pointerdown',()=>{if(G&&G.state==='wheel')stopWheel()});
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.key===' '||e.key==='ArrowUp'||e.key==='r'){e.preventDefault();G&&G.state==='wheel'?stopWheel():roll()}if(e.key==='Enter'||e.key==='f'){e.preventDefault();fire()}});
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.key===' '||e.key==='ArrowUp'||e.key==='r'){e.preventDefault();roll()}if(e.key==='Enter'||e.key==='f'){e.preventDefault();fire()}});
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000)*(window.__ts??1);last=now;if(G&&G.state!=='over'||G&&G.parts.length){const n=Math.ceil(dt/.02);for(let i=0;i<n;i++)step(dt/n)}if(G&&G.state==='play'&&Math.random()<.2)upd();draw()}
 $('#start').onclick=()=>{A();$('#title').classList.remove('on');newGame()};
 $('#bestLine').textContent=best?`최고 ${best.toLocaleString()}`:'';
 document.addEventListener('visibilitychange',()=>{last=performance.now()});
 requestAnimationFrame(frame);
-window.__allin={get G(){return G},newGame,roll,fire,step,odds,judge,mult,stopWheel};
+window.__allin={get G(){return G},newGame,roll,fire,step,odds,judge,mult,choose};
 }
 </script>
 </body>
